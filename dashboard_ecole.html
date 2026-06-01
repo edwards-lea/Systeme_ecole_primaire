@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>🏫 Système Scolaire — Tableau de Bord</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@700;900&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+:root {
+  --g1:#0d3b1e; --g2:#1a6335; --g3:#2e9455; --g4:#5dbb7a;
+  --gold:#f5b731; --red:#e54c4c; --blue:#3b82f6;
+  --bg:#f0f5f0; --card:#ffffff; --border:#d4e8d4;
+  --text:#0d2010; --muted:#5a7a5a; --light:#e8f3e8;
+  --sidebar:220px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh}
+
+/* ─── SIDEBAR ─── */
+#sidebar{
+  width:var(--sidebar);min-height:100vh;background:var(--g1);
+  display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;z-index:100;
+  box-shadow:4px 0 20px rgba(0,0,0,.25);
+}
+.sb-logo{padding:28px 20px 20px;border-bottom:1px solid rgba(255,255,255,.08)}
+.sb-logo span{font-family:'Fraunces',serif;color:#fff;font-size:18px;line-height:1.2;display:block}
+.sb-logo small{color:rgba(255,255,255,.5);font-size:11px;margin-top:3px;display:block;text-transform:uppercase;letter-spacing:.8px}
+.sb-badge{background:var(--gold);color:var(--g1);font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;display:inline-block;margin-top:8px;text-transform:uppercase}
+
+.sb-nav{flex:1;padding:16px 0}
+.nav-item{
+  display:flex;align-items:center;gap:12px;padding:12px 20px;cursor:pointer;
+  color:rgba(255,255,255,.6);font-size:14px;font-weight:600;transition:.2s;
+  border-left:3px solid transparent;
+}
+.nav-item:hover{color:#fff;background:rgba(255,255,255,.06)}
+.nav-item.active{color:#fff;background:rgba(255,255,255,.1);border-left-color:var(--gold)}
+.nav-item .icon{font-size:18px;width:22px;text-align:center}
+.sb-footer{padding:16px 20px;border-top:1px solid rgba(255,255,255,.08)}
+.sb-footer small{color:rgba(255,255,255,.35);font-size:11px}
+
+/* ─── MAIN ─── */
+#main{margin-left:var(--sidebar);flex:1;padding:28px;min-height:100vh}
+
+.page-header{margin-bottom:28px}
+.page-header h1{font-family:'Fraunces',serif;font-size:26px;color:var(--g1)}
+.page-header p{color:var(--muted);font-size:14px;margin-top:4px}
+
+/* ─── TABS ─── */
+.tab{display:none}
+.tab.active{display:block;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ─── STAT CARDS ─── */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px}
+.stat-card{
+  background:var(--card);border-radius:16px;padding:20px;
+  border:1px solid var(--border);position:relative;overflow:hidden;
+  transition:.2s;
+}
+.stat-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.stat-card .accent{
+  position:absolute;top:0;right:0;width:60px;height:60px;
+  border-radius:0 16px 0 60px;opacity:.12;
+}
+.stat-card.green .accent{background:var(--g3)}
+.stat-card.gold .accent{background:var(--gold)}
+.stat-card.blue .accent{background:var(--blue)}
+.stat-card.red .accent{background:var(--red)}
+.stat-val{font-family:'Fraunces',serif;font-size:36px;font-weight:900;color:var(--g1);line-height:1}
+.stat-label{color:var(--muted);font-size:13px;margin-top:6px;font-weight:600}
+.stat-icon{font-size:22px;margin-bottom:12px}
+
+/* ─── CHARTS ROW ─── */
+.charts-row{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-bottom:28px}
+.chart-card{background:var(--card);border-radius:16px;padding:20px;border:1px solid var(--border)}
+.chart-card h3{font-size:14px;font-weight:700;color:var(--g1);margin-bottom:16px}
+
+/* ─── RECENT TABLE ─── */
+.table-card{background:var(--card);border-radius:16px;border:1px solid var(--border);overflow:hidden}
+.table-card-header{padding:16px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}
+.table-card-header h3{font-size:14px;font-weight:700;color:var(--g1)}
+table{width:100%;border-collapse:collapse}
+thead tr{background:var(--light)}
+th{padding:10px 16px;text-align:left;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+td{padding:12px 16px;font-size:13px;border-bottom:1px solid var(--border)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--light)}
+.badge-classe{
+  background:var(--light);color:var(--g2);
+  font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px
+}
+.badge-present{background:#dcfce7;color:#166534;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px}
+.badge-absent{background:#fee2e2;color:#991b1b;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px}
+
+/* ─── SEARCH / FILTERS ─── */
+.filters-row{display:flex;gap:12px;margin-bottom:20px;align-items:center}
+.search-box{
+  flex:1;display:flex;align-items:center;gap:10px;
+  background:var(--card);border:1.5px solid var(--border);border-radius:10px;padding:10px 14px;
+}
+.search-box input{border:none;outline:none;background:transparent;font-family:'DM Sans',sans-serif;font-size:14px;width:100%;color:var(--text)}
+.filter-select{
+  background:var(--card);border:1.5px solid var(--border);border-radius:10px;
+  padding:10px 14px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);outline:none;cursor:pointer
+}
+.btn{
+  padding:10px 18px;border-radius:10px;border:none;cursor:pointer;
+  font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;transition:.15s;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.btn-primary{background:var(--g2);color:#fff}
+.btn-primary:hover{background:var(--g1);transform:translateY(-1px)}
+.btn-gold{background:var(--gold);color:var(--g1)}
+.btn-gold:hover{filter:brightness(1.05)}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--muted)}
+.btn-outline:hover{background:var(--light)}
+
+/* ─── ID CARD ─── */
+.carte-wrap{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.carte-preview{
+  background:linear-gradient(135deg,var(--g1),var(--g2));
+  border-radius:16px;padding:24px;color:#fff;
+  box-shadow:0 12px 40px rgba(13,59,30,.3);
+  max-width:340px;
+}
+.carte-preview .school-name{font-family:'Fraunces',serif;font-size:16px;text-align:center;margin-bottom:4px}
+.carte-preview .school-sub{font-size:10px;text-align:center;opacity:.7;text-transform:uppercase;letter-spacing:1px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.2)}
+.carte-body{display:flex;gap:16px;align-items:center}
+.carte-avatar{width:70px;height:70px;border-radius:10px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0}
+.carte-info{flex:1}
+.carte-info .ename{font-family:'Fraunces',serif;font-size:17px;font-weight:700}
+.carte-info .emeta{font-size:11px;opacity:.75;margin-top:2px}
+.carte-info .eclass{background:var(--gold);color:var(--g1);font-size:11px;font-weight:800;padding:2px 10px;border-radius:20px;display:inline-block;margin-top:6px}
+.carte-qr{margin-top:16px;text-align:center}
+.carte-qr img{border-radius:8px;border:4px solid rgba(255,255,255,.3);background:#fff;padding:4px}
+.carte-qr .qr-id{font-size:9px;opacity:.6;margin-top:6px;font-family:monospace}
+.carte-footer{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.2);display:flex;justify-content:space-between;font-size:10px;opacity:.6}
+.carte-form{background:var(--card);border-radius:16px;padding:24px;border:1px solid var(--border)}
+.carte-form h3{font-size:16px;font-weight:700;color:var(--g1);margin-bottom:16px}
+.form-group{margin-bottom:14px}
+.form-group label{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;display:block}
+.form-group select,.form-group input{
+  width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;
+  font-family:'DM Sans',sans-serif;font-size:14px;outline:none;background:var(--bg);color:var(--text)
+}
+.form-group select:focus,.form-group input:focus{border-color:var(--g3);background:#fff}
+
+/* ─── SCANNER ─── */
+.scanner-wrap{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.scanner-box{background:var(--card);border-radius:16px;border:1px solid var(--border);overflow:hidden}
+.scanner-box-header{background:var(--g1);color:#fff;padding:14px 20px;font-size:14px;font-weight:700}
+#qr-reader{width:100%!important}
+#qr-reader video{border-radius:0!important}
+.manual-input{padding:16px;border-top:1px solid var(--border)}
+.manual-input input{
+  width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;
+  font-family:'DM Sans',sans-serif;font-size:14px;outline:none;margin-bottom:8px
+}
+.scan-result{
+  padding:20px;background:var(--card);border-radius:16px;border:2px solid var(--g4);
+  animation:fadeIn .3s ease;display:none;
+}
+.scan-result.show{display:block}
+.scan-result .student-found{font-size:20px;font-weight:700;color:var(--g1);font-family:'Fraunces',serif}
+.scan-result .student-meta{color:var(--muted);font-size:13px;margin-top:4px}
+.presence-log{background:var(--card);border-radius:16px;border:1px solid var(--border);max-height:400px;overflow-y:auto}
+.log-item{
+  display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--border)
+}
+.log-item:last-child{border-bottom:none}
+.log-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.log-dot.present{background:#22c55e}
+.log-dot.absent{background:var(--red)}
+.log-name{font-size:13px;font-weight:600;flex:1}
+.log-time{font-size:11px;color:var(--muted)}
+
+/* ─── PRINT ─── */
+@media print{
+  #sidebar,#main .page-header,.filters-row,.carte-form,.btn,
+  .scanner-wrap,.stats-grid,.charts-row,#tab-liste,#tab-scanner{display:none!important}
+  #main{margin:0;padding:0}
+  .carte-preview{
+    color:#000!important;background:#fff!important;
+    border:2px solid #000;box-shadow:none;max-width:100%;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact;
+  }
+}
+
+/* ─── EMPTY STATE ─── */
+.empty{text-align:center;padding:40px;color:var(--muted)}
+.empty-icon{font-size:48px;margin-bottom:12px}
+</style>
+</head>
+<body>
+
+<!-- ══ SIDEBAR ══ -->
+<aside id="sidebar">
+  <div class="sb-logo">
+    <span>🏫 École Primaire</span>
+    <small>Système de Gestion</small>
+    <div class="sb-badge">🟢 Local</div>
+  </div>
+  <nav class="sb-nav">
+    <div class="nav-item active" onclick="showTab('dashboard')">
+      <span class="icon">📊</span> Tableau de Bord
+    </div>
+    <div class="nav-item" onclick="showTab('liste')">
+      <span class="icon">📋</span> Liste Élèves
+    </div>
+    <div class="nav-item" onclick="showTab('carte')">
+      <span class="icon">🪪</span> Carte Scolaire
+    </div>
+    <div class="nav-item" onclick="showTab('scanner')">
+      <span class="icon">📷</span> Présences / QR
+    </div>
+  </nav>
+  <div class="sb-footer">
+    <small>n8n Webhook : localhost:5678</small>
+  </div>
+</aside>
+
+<!-- ══ MAIN ══ -->
+<main id="main">
+
+  <!-- ── TAB : DASHBOARD ── -->
+  <div class="tab active" id="tab-dashboard">
+    <div class="page-header">
+      <h1>Tableau de Bord</h1>
+      <p id="dateToday"></p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card green">
+        <div class="accent"></div>
+        <div class="stat-icon">👧</div>
+        <div class="stat-val" id="statTotal">0</div>
+        <div class="stat-label">Élèves inscrits</div>
+      </div>
+      <div class="stat-card gold">
+        <div class="accent"></div>
+        <div class="stat-icon">✅</div>
+        <div class="stat-val" id="statPresents">0</div>
+        <div class="stat-label">Présents aujourd'hui</div>
+      </div>
+      <div class="stat-card blue">
+        <div class="accent"></div>
+        <div class="stat-icon">🏛️</div>
+        <div class="stat-val" id="statClasses">6</div>
+        <div class="stat-label">Classes</div>
+      </div>
+      <div class="stat-card red">
+        <div class="accent"></div>
+        <div class="stat-icon">🗓️</div>
+        <div class="stat-val" id="statNouveaux">0</div>
+        <div class="stat-label">Inscriptions ce mois</div>
+      </div>
+    </div>
+
+    <div class="charts-row">
+      <div class="chart-card">
+        <h3>📈 Élèves par classe</h3>
+        <canvas id="chartClasses" height="160"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>🚻 Répartition garçons / filles</h3>
+        <canvas id="chartSexe" height="160"></canvas>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-card-header">
+        <h3>🕐 Dernières inscriptions</h3>
+        <button class="btn btn-primary btn-sm" onclick="showTab('liste')">Voir tous →</button>
+      </div>
+      <table>
+        <thead><tr><th>ID</th><th>Nom complet</th><th>Classe</th><th>Date</th><th>Statut</th></tr></thead>
+        <tbody id="recentTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── TAB : LISTE ── -->
+  <div class="tab" id="tab-liste">
+    <div class="page-header">
+      <h1>Liste des Élèves</h1>
+      <p id="listCount">Chargement…</p>
+    </div>
+    <div class="filters-row">
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="text" id="searchInput" placeholder="Rechercher par nom, prénom…" oninput="renderListe()"/>
+      </div>
+      <select class="filter-select" id="classeFilter" onchange="renderListe()">
+        <option value="">Toutes les classes</option>
+        <option>SIL</option><option>CP</option><option>CE1</option>
+        <option>CE2</option><option>CM1</option><option>CM2</option>
+      </select>
+      <button class="btn btn-outline btn-sm" onclick="exportCSV()">⬇️ Export CSV</button>
+    </div>
+    <div class="table-card">
+      <table>
+        <thead><tr><th>ID</th><th>Nom</th><th>Prénom</th><th>Classe</th><th>Sexe</th><th>Parent</th><th>Tél.</th><th>QR</th></tr></thead>
+        <tbody id="listeTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── TAB : CARTE ── -->
+  <div class="tab" id="tab-carte">
+    <div class="page-header">
+      <h1>Carte d'Identité Scolaire</h1>
+      <p>Sélectionnez un élève pour générer et imprimer sa carte</p>
+    </div>
+    <div class="carte-wrap">
+      <div>
+        <div class="carte-preview" id="cartePreview">
+          <div class="school-name">🏫 École Primaire</div>
+          <div class="school-sub">Carte d'Identité Scolaire — 2025/2026</div>
+          <div class="carte-body">
+            <div class="carte-avatar" id="carteAvatar">👤</div>
+            <div class="carte-info">
+              <div class="ename" id="carteName">— Sélectionner un élève —</div>
+              <div class="emeta" id="carteMeta"></div>
+              <div class="eclass" id="carteClasse">Classe</div>
+            </div>
+          </div>
+          <div class="carte-qr">
+            <img id="carteQr" src="https://api.qrserver.com/v1/create-qr-code/?size=80x80&data=ECOLE&color=ffffff&bgcolor=1a6335" width="80" height="80" alt="QR"/>
+            <div class="qr-id" id="carteId">—</div>
+          </div>
+          <div class="carte-footer">
+            <span>Année : 2025/2026</span>
+            <span>Administration</span>
+          </div>
+        </div>
+        <div style="margin-top:16px;display:flex;gap:10px">
+          <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimer la carte</button>
+          <button class="btn btn-gold" onclick="telechargerCarte()">⬇️ Télécharger PNG</button>
+        </div>
+      </div>
+      <div class="carte-form">
+        <h3>Rechercher un élève</h3>
+        <div class="form-group">
+          <label>Sélectionner l'élève</label>
+          <select id="carteSelect" onchange="loadCarte()">
+            <option value="">— Choisir un élève —</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Ou rechercher par nom</label>
+          <input type="text" id="carteSearch" placeholder="Tapez un nom…" oninput="filterCarteSelect()"/>
+        </div>
+        <hr style="border-color:var(--border);margin:14px 0"/>
+        <p style="font-size:12px;color:var(--muted)">💡 Tip : Imprimez sur du papier cartonné pour un meilleur résultat.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TAB : SCANNER ── -->
+  <div class="tab" id="tab-scanner">
+    <div class="page-header">
+      <h1>Présences — Scanner QR</h1>
+      <p id="dateScanner"></p>
+    </div>
+    <div class="scanner-wrap">
+      <div>
+        <div class="scanner-box">
+          <div class="scanner-box-header">📷 Scanner le QR Code</div>
+          <div id="qr-reader"></div>
+          <div class="manual-input">
+            <p style="font-size:12px;color:var(--muted);margin-bottom:8px">Ou saisir l'ID manuellement :</p>
+            <input type="text" id="manualId" placeholder="Ex: ECO-1748123456-4521" onkeydown="if(event.key==='Enter')scanManual()"/>
+            <button class="btn btn-primary" style="width:100%" onclick="scanManual()">✅ Valider la présence</button>
+          </div>
+        </div>
+
+        <div class="scan-result" id="scanResult" style="margin-top:16px">
+          <div style="display:flex;gap:16px;align-items:center">
+            <span style="font-size:40px" id="scanEmoji">✅</span>
+            <div>
+              <div class="student-found" id="scanName">—</div>
+              <div class="student-meta" id="scanMeta">—</div>
+              <div style="margin-top:8px;display:flex;gap:8px">
+                <button class="btn btn-primary btn-sm" onclick="marquerPresence('present')">✅ Présent</button>
+                <button class="btn btn-sm" style="background:#fee2e2;color:#991b1b" onclick="marquerPresence('absent')">❌ Absent</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="table-card-header" style="padding:14px 20px 14px;background:var(--card);border-radius:16px 16px 0 0;border:1px solid var(--border);border-bottom:none">
+          <h3 style="font-size:14px;font-weight:700;color:var(--g1)">📋 Journal des présences — Aujourd'hui</h3>
+        </div>
+        <div class="presence-log" id="presenceLog">
+          <div style="padding:20px;text-align:center;color:var(--muted);font-size:13px">Aucune présence enregistrée</div>
+        </div>
+        <div style="padding:12px;background:var(--card);border:1px solid var(--border);border-top:none;border-radius:0 0 16px 16px">
+          <button class="btn btn-outline btn-sm" style="width:100%" onclick="exportPresences()">⬇️ Exporter le journal</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+// ════════════════════════════════════════════
+// DATA LAYER — localStorage
+// ════════════════════════════════════════════
+const N8N_PRESENCE = 'http://localhost:5678/webhook/presence';
+const CLASSES = ['SIL','CP','CE1','CE2','CM1','CM2'];
+
+const DEMO = [
+  {id_eleve:'ECO-001',nom:'Mballa',prenom:'Jean',classe:'CM1',sexe:'Masculin',date_naissance:'2014-03-12',nom_parent:'Mballa Pierre',telephone:'677123456',email:'pierre@gmail.com',date_inscription:'10/09/2025',qr_url:'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=ECO-001&color=1a5c2a'},
+  {id_eleve:'ECO-002',nom:'Ngo Biyong',prenom:'Marie',classe:'CE2',sexe:'Féminin',date_naissance:'2015-07-22',nom_parent:'Ngo Biyong Hélène',telephone:'699234567',email:'helene@gmail.com',date_inscription:'10/09/2025',qr_url:'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=ECO-002&color=1a5c2a'},
+  {id_eleve:'ECO-003',nom:'Fouda',prenom:'Christophe',classe:'CP',sexe:'Masculin',date_naissance:'2018-01-05',nom_parent:'Fouda Paul',telephone:'655345678',email:'',date_inscription:'11/09/2025',qr_url:'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=ECO-003&color=1a5c2a'},
+  {id_eleve:'ECO-004',nom:'Essomba',prenom:'Diane',classe:'CM2',sexe:'Féminin',date_naissance:'2013-11-30',nom_parent:'Essomba Roger',telephone:'677456789',email:'roger@gmail.com',date_inscription:'12/09/2025',qr_url:'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=ECO-004&color=1a5c2a'},
+  {id_eleve:'ECO-005',nom:'Atanga',prenom:'Samuel',classe:'CE1',sexe:'Masculin',date_naissance:'2016-05-18',nom_parent:'Atanga Joseph',telephone:'699567890',email:'',date_inscription:'12/09/2025',qr_url:'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=ECO-005&color=1a5c2a'},
+  {id_eleve:'ECO-006',nom:'Manga',prenom:'Alice',classe:'SIL',sexe:'Féminin',date_naissance:'2020-02-14',nom_parent:'Manga Brigitte',telephone:'655678901',email:'brigitte@yahoo.fr',date_inscription:'13/09/2025',qr_url:'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=ECO-006&color=1a5c2a'},
+  {id_eleve:'ECO-007',nom:'Beti',prenom:'Paul',classe:'CM1',sexe:'Masculin',date_naissance:'2014-08-09',nom_parent:'Beti Martin',telephone:'677789012',email:'',date_inscription:'14/09/2025',qr_url:'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=ECO-007&color=1a5c2a'},
+  {id_eleve:'ECO-008',nom:'Owono',prenom:'Sophie',classe:'CE2',sexe:'Féminin',date_naissance:'2015-12-03',nom_parent:'Owono Jean-Claude',telephone:'699890123',email:'jc@gmail.com',date_inscription:'15/09/2025',qr_url:'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=ECO-008&color=1a5c2a'},
+  {id_eleve:'ECO-009',nom:'Abomo',prenom:'Luc',classe:'CP',sexe:'Masculin',date_naissance:'2018-06-25',nom_parent:'Abomo Thérèse',telephone:'655901234',email:'',date_inscription:'01/10/2025',qr_url:'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=ECO-009&color=1a5c2a'},
+  {id_eleve:'ECO-010',nom:'Mba',prenom:'Cécile',classe:'SIL',sexe:'Féminin',date_naissance:'2020-09-11',nom_parent:'Mba François',telephone:'677012345',email:'francois@gmail.com',date_inscription:'02/10/2025',qr_url:'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=ECO-010&color=1a5c2a'},
+];
+
+function getEleves(){
+  const raw = localStorage.getItem('ecole_eleves');
+  if(raw){try{const d=JSON.parse(raw);if(d.length>0)return d;}catch(e){}}
+  localStorage.setItem('ecole_eleves',JSON.stringify(DEMO));
+  return DEMO;
+}
+function getPresences(){
+  const today = new Date().toISOString().split('T')[0];
+  const raw = localStorage.getItem('ecole_presences_'+today);
+  return raw ? JSON.parse(raw) : [];
+}
+function savePresence(p){
+  const today = new Date().toISOString().split('T')[0];
+  const list = getPresences();
+  const idx = list.findIndex(x=>x.id_eleve===p.id_eleve);
+  if(idx>=0) list[idx]=p; else list.push(p);
+  localStorage.setItem('ecole_presences_'+today, JSON.stringify(list));
+}
+
+// ════════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════════
+let scanner = null;
+function showTab(tab){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  document.querySelectorAll('.nav-item')[['dashboard','liste','carte','scanner'].indexOf(tab)].classList.add('active');
+  if(tab==='dashboard') renderDashboard();
+  if(tab==='liste') renderListe();
+  if(tab==='carte') renderCarteSelect();
+  if(tab==='scanner') initScanner();
+}
+
+// ════════════════════════════════════════════
+// DASHBOARD
+// ════════════════════════════════════════════
+let chartClasses, chartSexe;
+function renderDashboard(){
+  const eleves = getEleves();
+  const presences = getPresences();
+  const today = new Date();
+  const mois = today.getMonth()+1;
+  const annee = today.getFullYear();
+
+  document.getElementById('dateToday').textContent = today.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('statTotal').textContent = eleves.length;
+  document.getElementById('statPresents').textContent = presences.filter(p=>p.statut==='present').length;
+  document.getElementById('statNouveaux').textContent = eleves.filter(e=>{
+    if(!e.date_inscription) return false;
+    const parts = e.date_inscription.split('/');
+    if(parts.length<3) return false;
+    return parseInt(parts[1])===mois && parseInt(parts[2])===annee;
+  }).length;
+
+  // Chart classes
+  const countClasses = CLASSES.map(c=>eleves.filter(e=>e.classe===c).length);
+  if(chartClasses) chartClasses.destroy();
+  chartClasses = new Chart(document.getElementById('chartClasses'),{
+    type:'bar',
+    data:{
+      labels:CLASSES,
+      datasets:[{label:'Élèves',data:countClasses,
+        backgroundColor:['#2e9455','#3aaa65','#48c07a','#5dbb7a','#72d695','#88e0aa'],
+        borderRadius:8,borderSkipped:false}]
+    },
+    options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{stepSize:1},grid:{color:'#e8f3e8'}},x:{grid:{display:false}}}}
+  });
+
+  // Chart sexe
+  const m = eleves.filter(e=>e.sexe==='Masculin').length;
+  const f = eleves.filter(e=>e.sexe==='Féminin').length;
+  if(chartSexe) chartSexe.destroy();
+  chartSexe = new Chart(document.getElementById('chartSexe'),{
+    type:'doughnut',
+    data:{labels:['Garçons','Filles'],datasets:[{data:[m,f],backgroundColor:['#2e9455','#f5b731'],borderWidth:0,hoverOffset:6}]},
+    options:{plugins:{legend:{position:'bottom'}},cutout:'70%'}
+  });
+
+  // Récents
+  const recent = [...eleves].reverse().slice(0,5);
+  document.getElementById('recentTableBody').innerHTML = recent.map(e=>`
+    <tr>
+      <td><code style="font-size:11px;background:var(--light);padding:2px 6px;border-radius:4px">${e.id_eleve}</code></td>
+      <td><strong>${e.nom}</strong> ${e.prenom}</td>
+      <td><span class="badge-classe">${e.classe}</span></td>
+      <td>${e.date_inscription||'—'}</td>
+      <td><span class="badge-present">✅ Inscrit</span></td>
+    </tr>`).join('');
+}
+
+// ════════════════════════════════════════════
+// LISTE ÉLÈVES
+// ════════════════════════════════════════════
+function renderListe(){
+  const eleves = getEleves();
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const cl = document.getElementById('classeFilter').value;
+  let filtered = eleves.filter(e=>{
+    const match = (e.nom+' '+e.prenom).toLowerCase().includes(q);
+    const clMatch = !cl || e.classe===cl;
+    return match && clMatch;
+  });
+  document.getElementById('listCount').textContent = `${filtered.length} élève(s) trouvé(s)`;
+  document.getElementById('listeTableBody').innerHTML = filtered.length ? filtered.map(e=>`
+    <tr>
+      <td><code style="font-size:11px;background:var(--light);padding:2px 5px;border-radius:4px">${e.id_eleve}</code></td>
+      <td><strong>${e.nom}</strong></td>
+      <td>${e.prenom}</td>
+      <td><span class="badge-classe">${e.classe}</span></td>
+      <td>${e.sexe==='Masculin'?'👦':'👧'} ${e.sexe}</td>
+      <td>${e.nom_parent||'—'}</td>
+      <td>${e.telephone||'—'}</td>
+      <td><img src="${e.qr_url}" width="36" height="36" style="border-radius:4px;vertical-align:middle" title="${e.id_eleve}"/></td>
+    </tr>`).join('') : '<tr><td colspan="8" class="empty"><div class="empty-icon">🔍</div>Aucun élève trouvé</td></tr>';
+}
+
+function exportCSV(){
+  const eleves = getEleves();
+  const cols = ['ID','Nom','Prenom','Classe','Sexe','Date_naissance','Nom_parent','Telephone','Email','Date_inscription'];
+  const rows = eleves.map(e=>[e.id_eleve,e.nom,e.prenom,e.classe,e.sexe,e.date_naissance,e.nom_parent,e.telephone,e.email,e.date_inscription].join(','));
+  const csv = [cols.join(','),...rows].join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download = 'eleves_'+new Date().toISOString().split('T')[0]+'.csv';
+  a.click();
+}
+
+// ════════════════════════════════════════════
+// CARTE SCOLAIRE
+// ════════════════════════════════════════════
+function renderCarteSelect(){
+  const eleves = getEleves();
+  const sel = document.getElementById('carteSelect');
+  sel.innerHTML = '<option value="">— Choisir un élève —</option>' +
+    eleves.map(e=>`<option value="${e.id_eleve}">${e.nom} ${e.prenom} — ${e.classe}</option>`).join('');
+}
+function filterCarteSelect(){
+  const q = document.getElementById('carteSearch').value.toLowerCase();
+  const eleves = getEleves().filter(e=>(e.nom+' '+e.prenom).toLowerCase().includes(q));
+  const sel = document.getElementById('carteSelect');
+  sel.innerHTML = '<option value="">— Choisir un élève —</option>' +
+    eleves.map(e=>`<option value="${e.id_eleve}">${e.nom} ${e.prenom} — ${e.classe}</option>`).join('');
+}
+function loadCarte(){
+  const id = document.getElementById('carteSelect').value;
+  if(!id) return;
+  const e = getEleves().find(x=>x.id_eleve===id);
+  if(!e) return;
+  document.getElementById('carteName').textContent = e.nom+' '+e.prenom;
+  document.getElementById('carteMeta').textContent = 'Né(e) le '+( e.date_naissance ? new Date(e.date_naissance).toLocaleDateString('fr-FR') : '—' );
+  document.getElementById('carteClasse').textContent = 'Classe : '+e.classe;
+  document.getElementById('carteAvatar').textContent = e.sexe==='Féminin'?'👧':'👦';
+  document.getElementById('carteQr').src = e.qr_url.replace('200x200','80x80')+'&bgcolor=1a6335&color=ffffff';
+  document.getElementById('carteId').textContent = e.id_eleve;
+}
+function telechargerCarte(){
+  alert('Utilisez "Imprimer" → "Enregistrer en PDF" pour télécharger la carte.');
+}
+
+// ════════════════════════════════════════════
+// SCANNER PRÉSENCES
+// ════════════════════════════════════════════
+let scannerStarted = false;
+let lastScanned = null;
+
+function initScanner(){
+  document.getElementById('dateScanner').textContent =
+    new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  renderLog();
+  if(scannerStarted) return;
+  scannerStarted = true;
+  try{
+    const html5QrCode = new Html5QrcodeScanner("qr-reader",{fps:10,qrbox:200,rememberLastUsedCamera:true},{});
+    html5QrCode.render(onScanSuccess, ()=>{});
+  } catch(e){ console.log('Scanner non dispo',e); }
+}
+
+function onScanSuccess(id){
+  processScan(id);
+}
+function scanManual(){
+  const id = document.getElementById('manualId').value.trim();
+  if(id) processScan(id);
+}
+function processScan(id){
+  const eleve = getEleves().find(e=>e.id_eleve===id);
+  const result = document.getElementById('scanResult');
+  result.classList.add('show');
+  if(eleve){
+    lastScanned = eleve;
+    document.getElementById('scanEmoji').textContent = '✅';
+    document.getElementById('scanName').textContent = eleve.nom+' '+eleve.prenom;
+    document.getElementById('scanMeta').textContent = 'Classe : '+eleve.classe+' | '+eleve.sexe;
+  } else {
+    lastScanned = null;
+    document.getElementById('scanEmoji').textContent = '❓';
+    document.getElementById('scanName').textContent = 'Élève non trouvé';
+    document.getElementById('scanMeta').textContent = 'ID : '+id;
+  }
+}
+function marquerPresence(statut){
+  if(!lastScanned) return;
+  const p = {
+    id_eleve: lastScanned.id_eleve,
+    nom: lastScanned.nom+' '+lastScanned.prenom,
+    classe: lastScanned.classe,
+    statut: statut,
+    heure: new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})
+  };
+  savePresence(p);
+  renderLog();
+  // Envoyer à n8n si dispo (optionnel)
+  fetch(N8N_PRESENCE,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)}).catch(()=>{});
+  document.getElementById('scanResult').classList.remove('show');
+  document.getElementById('manualId').value='';
+  document.getElementById('statPresents').textContent = getPresences().filter(x=>x.statut==='present').length;
+}
+function renderLog(){
+  const log = getPresences();
+  const el = document.getElementById('presenceLog');
+  if(!log.length){ el.innerHTML='<div style="padding:20px;text-align:center;color:var(--muted);font-size:13px">Aucune présence enregistrée</div>'; return; }
+  el.innerHTML = [...log].reverse().map(p=>`
+    <div class="log-item">
+      <div class="log-dot ${p.statut}"></div>
+      <div class="log-name">${p.nom} <span class="badge-classe">${p.classe}</span></div>
+      <div style="font-size:11px;padding:2px 8px;border-radius:6px;${p.statut==='present'?'background:#dcfce7;color:#166534':'background:#fee2e2;color:#991b1b'}">${p.statut==='present'?'Présent':'Absent'}</div>
+      <div class="log-time">${p.heure}</div>
+    </div>`).join('');
+}
+function exportPresences(){
+  const log = getPresences();
+  const rows = log.map(p=>[p.id_eleve,p.nom,p.classe,p.statut,p.heure].join(','));
+  const csv = ['ID,Nom,Classe,Statut,Heure',...rows].join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download = 'presences_'+new Date().toISOString().split('T')[0]+'.csv';
+  a.click();
+}
+
+// ════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════
+renderDashboard();
+</script>
+</body>
+</html>

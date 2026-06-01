@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>💬 Messagerie Scolaire</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@700;900&display=swap" rel="stylesheet"/>
+<style>
+:root{--g1:#0d3b1e;--g2:#1a6335;--g3:#2e9455;--gold:#f5b731;--bg:#f0f5f0;--card:#fff;--border:#d4e8d4;--text:#0d2010;--muted:#5a7a5a;--light:#e8f3e8;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.topbar{background:var(--g1);padding:0 28px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.topbar-logo{font-family:'Fraunces',serif;color:#fff;font-size:17px}
+.tl{color:rgba(255,255,255,.6);font-size:13px;font-weight:600;padding:6px 12px;border-radius:8px;text-decoration:none;transition:.15s}
+.tl:hover,.tl.active{color:#fff;background:rgba(255,255,255,.12)}
+/* LOGIN */
+#loginScreen{min-height:calc(100vh - 60px);display:flex;align-items:center;justify-content:center;padding:24px}
+.login-card{background:var(--card);border-radius:20px;padding:36px;width:100%;max-width:380px;box-shadow:0 12px 40px rgba(0,0,0,.12);animation:up .4s ease both}
+@keyframes up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.lc-title{font-family:'Fraunces',serif;font-size:22px;color:var(--g1);margin-bottom:4px}
+.lc-sub{color:var(--muted);font-size:13px;margin-bottom:24px}
+.lf{margin-bottom:14px}
+.lf label{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;display:block}
+.lf input,.lf select{width:100%;padding:11px 13px;border:1.5px solid var(--border);border-radius:9px;font-family:'DM Sans',sans-serif;font-size:14px;outline:none;background:var(--bg);transition:.2s}
+.lf input:focus,.lf select:focus{border-color:var(--g3);background:#fff}
+.login-btn{width:100%;padding:13px;background:linear-gradient(135deg,var(--g2),var(--g1));color:#fff;border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;cursor:pointer;margin-top:6px}
+.err{color:#c0392b;font-size:13px;background:#fdf0ef;padding:9px 12px;border-radius:7px;border-left:3px solid #e05050;display:none;margin-top:10px}
+/* PORTAL */
+#portalScreen{display:none}
+.msg-layout{display:grid;grid-template-columns:280px 1fr;min-height:calc(100vh - 60px);max-width:1200px;margin:0 auto}
+.sidebar{background:var(--card);border-right:1px solid var(--border);display:flex;flex-direction:column}
+.sb-header{padding:20px;border-bottom:1px solid var(--border)}
+.sb-user{font-weight:700;font-size:14px;color:var(--g1)}
+.sb-role{font-size:12px;color:var(--muted);margin-top:2px}
+.sb-nav{padding:12px 0;flex:1}
+.sb-item{display:flex;align-items:center;gap:10px;padding:10px 18px;cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);transition:.15s;position:relative}
+.sb-item:hover{color:var(--g1);background:var(--light)}
+.sb-item.active{color:var(--g2);background:var(--light);border-right:3px solid var(--g2)}
+.sb-item .unread{background:var(--g2);color:#fff;font-size:10px;font-weight:800;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-left:auto}
+.sb-footer{padding:14px 18px;border-top:1px solid var(--border)}
+.logout-btn{width:100%;padding:9px;background:transparent;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;transition:.15s}
+.logout-btn:hover{background:var(--light)}
+/* CONTENT */
+.msg-content{background:var(--bg);display:flex;flex-direction:column}
+.msg-toolbar{background:var(--card);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;justify-content:space-between;align-items:center}
+.msg-toolbar h2{font-size:16px;font-weight:700;color:var(--g1)}
+.btn{padding:9px 16px;border-radius:9px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;transition:.15s;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:var(--g2);color:#fff}.btn-primary:hover{background:var(--g1)}
+.btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--muted)}.btn-outline:hover{background:var(--light)}
+.msg-list{flex:1;padding:16px;overflow-y:auto}
+.msg-item{background:var(--card);border-radius:12px;border:1px solid var(--border);padding:16px 18px;margin-bottom:10px;cursor:pointer;transition:.2s}
+.msg-item:hover{box-shadow:0 4px 14px rgba(0,0,0,.08);transform:translateY(-1px)}
+.msg-item.unread{border-left:4px solid var(--g3)}
+.msg-item-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px}
+.msg-sender{font-weight:700;font-size:14px;color:var(--g1)}
+.msg-date{font-size:11px;color:var(--muted)}
+.msg-subject{font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px}
+.msg-preview{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg-tag{font-size:10px;font-weight:800;padding:2px 8px;border-radius:12px;text-transform:uppercase}
+.tag-all{background:var(--light);color:var(--g2)}
+.tag-prof{background:#eff6ff;color:#1d4ed8}
+.tag-parent{background:#fef9ec;color:#92400e}
+.empty-msg{text-align:center;padding:60px 24px;color:var(--muted)}
+.empty-msg-icon{font-size:48px;margin-bottom:12px;display:block}
+/* COMPOSE */
+#composePanel{display:none;background:var(--card);border-top:1px solid var(--border);padding:20px 24px}
+#composePanel h3{font-size:15px;font-weight:700;color:var(--g1);margin-bottom:16px}
+.cf{margin-bottom:12px}
+.cf label{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;display:block}
+.cf input,.cf select,.cf textarea{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;outline:none;background:var(--bg)}
+.cf input:focus,.cf select:focus,.cf textarea:focus{border-color:var(--g3);background:#fff}
+/* MSG DETAIL */
+#msgDetail{display:none;background:var(--card);border-radius:14px;margin:16px;padding:24px;border:1px solid var(--border)}
+#msgDetail .md-head{display:flex;justify-content:space-between;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+#msgDetail .md-title{font-family:'Fraunces',serif;font-size:18px;color:var(--g1)}
+#msgDetail .md-meta{font-size:12px;color:var(--muted);margin-top:6px}
+#msgDetail .md-body{font-size:14px;line-height:1.7;color:var(--text);white-space:pre-wrap}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--g1);color:#fff;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:600;opacity:0;transition:.3s;pointer-events:none;z-index:999}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-logo">🏫 Messagerie Scolaire</div>
+  <div style="display:flex;gap:8px">
+    <a class="tl" href="index.html">🏠 Accueil</a>
+    <a class="tl active" href="#">💬 Messages</a>
+  </div>
+</div>
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="lc-title">💬 Messagerie</div>
+    <div class="lc-sub">Connectez-vous pour accéder à vos messages</div>
+    <div class="lf"><label>Rôle</label>
+      <select id="roleSelect">
+        <option value="directeur">👨‍💼 Directeur</option>
+        <option value="enseignant">👨‍🏫 Enseignant</option>
+      </select>
+    </div>
+    <div class="lf"><label>Identifiant</label><input type="text" id="loginInput" placeholder="Login…" onkeydown="if(event.key==='Enter')doLogin()"/></div>
+    <div class="lf"><label>Mot de passe</label><input type="password" id="passInput" placeholder="••••••" onkeydown="if(event.key==='Enter')doLogin()"/></div>
+    <button class="login-btn" onclick="doLogin()">🔐 Se connecter</button>
+    <div class="err" id="loginErr"></div>
+    <p style="font-size:12px;color:var(--muted);margin-top:16px;text-align:center">Directeur : login <strong>directeur</strong> / mdp <strong>ecole2025</strong></p>
+  </div>
+</div>
+<!-- PORTAL -->
+<div id="portalScreen">
+  <div class="msg-layout">
+    <div class="sidebar">
+      <div class="sb-header"><div class="sb-user" id="sbUser">—</div><div class="sb-role" id="sbRole">—</div></div>
+      <nav class="sb-nav">
+        <div class="sb-item active" id="navInbox" onclick="showFolder('inbox')"><span>📥</span>Boîte de réception<span class="unread" id="unreadBadge" style="display:none">0</span></div>
+        <div class="sb-item" id="navSent" onclick="showFolder('sent')"><span>📤</span>Messages envoyés</div>
+        <div id="composeNavItem" class="sb-item" onclick="toggleCompose()"><span>✏️</span>Nouveau message</div>
+      </nav>
+      <div class="sb-footer"><button class="logout-btn" onclick="doLogout()">⬅️ Déconnexion</button></div>
+    </div>
+    <div class="msg-content">
+      <div class="msg-toolbar">
+        <h2 id="folderTitle">📥 Boîte de réception</h2>
+        <button class="btn btn-primary" onclick="toggleCompose()">✏️ Nouveau message</button>
+      </div>
+      <div id="msgDetail">
+        <div class="md-head">
+          <div><div class="md-title" id="mdSubject">—</div><div class="md-meta" id="mdMeta">—</div></div>
+          <button class="btn btn-outline" onclick="closeDetail()">✕ Fermer</button>
+        </div>
+        <div class="md-body" id="mdBody">—</div>
+      </div>
+      <div class="msg-list" id="msgList"></div>
+      <div id="composePanel">
+        <h3>✏️ Nouveau message</h3>
+        <div class="cf"><label>Destinataire</label>
+          <select id="destSelect">
+            <option value="all_profs">👨‍🏫 Tous les enseignants</option>
+            <option value="all_parents">👨‍👩‍👧 Tous les parents</option>
+            <option value="all">📢 Tout le monde</option>
+          </select>
+        </div>
+        <div class="cf"><label>Sujet</label><input type="text" id="msgSubject" placeholder="Objet du message…"/></div>
+        <div class="cf"><label>Message</label><textarea id="msgBody" rows="5" placeholder="Écrivez votre message ici…"></textarea></div>
+        <div style="display:flex;gap:10px;margin-top:8px">
+          <button class="btn btn-primary" onclick="sendMsg()">📨 Envoyer</button>
+          <button class="btn btn-outline" onclick="toggleCompose()">Annuler</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+let currentUser=null;let currentFolder='inbox';
+const ADMIN_LOGIN='directeur';const ADMIN_PASS='ecole2025';
+
+function getMsgs(){return JSON.parse(localStorage.getItem('ecole_messages')||'[]');}
+function saveMsgs(m){localStorage.setItem('ecole_messages',JSON.stringify(m));}
+function getProfs(){return JSON.parse(localStorage.getItem('ecole_professeurs')||'[]');}
+
+function doLogin(){
+  const role=document.getElementById('roleSelect').value;
+  const login=document.getElementById('loginInput').value.trim();
+  const pass=document.getElementById('passInput').value;
+  const err=document.getElementById('loginErr');
+  err.style.display='none';
+  if(role==='directeur'){
+    if(login!==ADMIN_LOGIN||pass!==ADMIN_PASS){err.textContent='❌ Identifiants incorrects. (directeur / ecole2025)';err.style.display='block';return;}
+    currentUser={role:'directeur',name:'Le Directeur',login:'directeur'};
+  } else {
+    const profs=getProfs();
+    const prof=profs.find(p=>p.login===login&&p.password===pass);
+    if(!prof){err.textContent='❌ Identifiants incorrects.';err.style.display='block';return;}
+    currentUser={role:'enseignant',name:prof.sexe+' '+prof.nom+' '+prof.prenom,login:prof.login,classe:prof.classe};
+  }
+  sessionStorage.setItem('msg_session',JSON.stringify(currentUser));
+  openPortal();
+}
+
+function openPortal(){
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('portalScreen').style.display='block';
+  document.getElementById('sbUser').textContent=currentUser.name;
+  document.getElementById('sbRole').textContent=currentUser.role==='directeur'?'👨‍💼 Directeur':'👨‍🏫 Enseignant · Classe '+currentUser.classe;
+  // Hide compose for non-director if needed — all can send here
+  showFolder('inbox');
+}
+
+function doLogout(){
+  sessionStorage.removeItem('msg_session');
+  currentUser=null;
+  document.getElementById('portalScreen').style.display='none';
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('loginInput').value='';
+  document.getElementById('passInput').value='';
+}
+
+function showFolder(folder){
+  currentFolder=folder;
+  document.getElementById('navInbox').classList.toggle('active',folder==='inbox');
+  document.getElementById('navSent').classList.toggle('active',folder==='sent');
+  document.getElementById('composePanel').style.display='none';
+  document.getElementById('msgDetail').style.display='none';
+  document.getElementById('folderTitle').textContent=folder==='inbox'?'📥 Boîte de réception':'📤 Messages envoyés';
+  const all=getMsgs();
+  let msgs;
+  if(folder==='inbox'){
+    msgs=all.filter(m=>{
+      if(currentUser.role==='directeur') return m.to==='directeur'||m.to==='all';
+      else return m.to==='all_profs'||m.to==='all'||(m.to===currentUser.login);
+    });
+  } else {
+    msgs=all.filter(m=>m.from===currentUser.login);
+  }
+  updateUnread(all);
+  const list=document.getElementById('msgList');
+  if(!msgs.length){list.innerHTML='<div class="empty-msg"><span class="empty-msg-icon">📭</span><p>Aucun message ici</p></div>';return;}
+  list.innerHTML=[...msgs].reverse().map(m=>`
+    <div class="msg-item ${!m.read&&folder==='inbox'?'unread':''}" onclick="openMsg('${m.id}')">
+      <div class="msg-item-head">
+        <span class="msg-sender">${folder==='sent'?'→ '+destLabel(m.to):m.fromName}</span>
+        <span class="msg-date">${m.date}</span>
+      </div>
+      <div class="msg-subject">${m.subject}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+        <div class="msg-preview">${m.body}</div>
+        <span class="msg-tag ${tagClass(m.to)}">${destLabel(m.to)}</span>
+      </div>
+    </div>`).join('');
+}
+
+function destLabel(to){
+  const m={'all_profs':'Enseignants','all_parents':'Parents','all':'Tous','directeur':'Directeur'};
+  return m[to]||to;
+}
+function tagClass(to){
+  if(to==='all_profs') return 'tag-prof';
+  if(to==='all_parents') return 'tag-parent';
+  return 'tag-all';
+}
+function updateUnread(all){
+  const u=all.filter(m=>!m.read&&(m.to==='all_profs'||m.to==='all'||(currentUser.role==='directeur'&&m.to==='directeur'))).length;
+  const b=document.getElementById('unreadBadge');
+  b.style.display=u?'flex':'none';b.textContent=u;
+}
+
+function openMsg(id){
+  const msgs=getMsgs();
+  const idx=msgs.findIndex(m=>m.id===id);
+  if(idx<0) return;
+  msgs[idx].read=true;saveMsgs(msgs);
+  const m=msgs[idx];
+  document.getElementById('mdSubject').textContent=m.subject;
+  document.getElementById('mdMeta').textContent='De : '+m.fromName+' · À : '+destLabel(m.to)+' · '+m.date;
+  document.getElementById('mdBody').textContent=m.body;
+  document.getElementById('msgDetail').style.display='block';
+  showFolder(currentFolder);
+}
+function closeDetail(){document.getElementById('msgDetail').style.display='none';}
+
+function toggleCompose(){
+  const p=document.getElementById('composePanel');
+  const showing=p.style.display==='block';
+  p.style.display=showing?'none':'block';
+  if(!showing){document.getElementById('msgSubject').value='';document.getElementById('msgBody').value='';}
+}
+
+function sendMsg(){
+  const to=document.getElementById('destSelect').value;
+  const subj=document.getElementById('msgSubject').value.trim();
+  const body=document.getElementById('msgBody').value.trim();
+  if(!subj||!body){alert('Remplissez le sujet et le message.');return;}
+  const msgs=getMsgs();
+  msgs.push({
+    id:'MSG-'+Date.now(),from:currentUser.login,fromName:currentUser.name,
+    to,subject:subj,body,
+    date:new Date().toLocaleDateString('fr-FR')+' '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),
+    read:false
+  });
+  saveMsgs(msgs);
+  document.getElementById('composePanel').style.display='none';
+  showFolder('sent');
+  showToast('📨 Message envoyé à : '+destLabel(to));
+}
+
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);}
+
+// Restore session
+const saved=sessionStorage.getItem('msg_session');
+if(saved){currentUser=JSON.parse(saved);openPortal();}
+</script>
+</body>
+</html>

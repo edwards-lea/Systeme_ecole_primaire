@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>📝 Portail Enseignant — Saisie des Notes</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@700;900&display=swap" rel="stylesheet"/>
+<style>
+:root{--g1:#0d3b1e;--g2:#1a6335;--g3:#2e9455;--g4:#5dbb7a;--gold:#f5b731;--red:#e54c4c;--bg:#f0f5f0;--card:#fff;--border:#d4e8d4;--text:#0d2010;--muted:#5a7a5a;--light:#e8f3e8;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* ── LOGIN SCREEN ── */
+#loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;
+  background:linear-gradient(135deg,var(--g1) 0%,var(--g2) 60%,var(--g3) 100%)}
+.login-card{background:#fff;border-radius:20px;padding:40px;width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,.25);animation:slideUp .5s cubic-bezier(.22,1,.36,1)}
+@keyframes slideUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.login-logo{text-align:center;margin-bottom:28px}
+.login-logo span{font-size:48px;display:block;margin-bottom:8px}
+.login-logo h1{font-family:'Fraunces',serif;font-size:22px;color:var(--g1)}
+.login-logo p{color:var(--muted);font-size:13px;margin-top:4px}
+.login-field{margin-bottom:16px}
+.login-field label{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;display:block}
+.login-field input{width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;outline:none;background:var(--bg);transition:.2s}
+.login-field input:focus{border-color:var(--g3);background:#fff;box-shadow:0 0 0 3px rgba(46,148,85,.12)}
+.login-btn{width:100%;padding:13px;background:linear-gradient(135deg,var(--g2),var(--g1));color:#fff;border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;cursor:pointer;margin-top:6px;transition:.15s}
+.login-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(13,59,30,.3)}
+.login-error{color:#c0392b;font-size:13px;background:#fdf0ef;padding:10px 12px;border-radius:8px;border-left:3px solid #e05050;margin-top:12px;display:none}
+
+/* ── PORTAL ── */
+#portalScreen{display:none}
+.topbar{background:var(--g1);padding:0 28px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.2)}
+.topbar-left{display:flex;align-items:center;gap:16px}
+.topbar-logo{font-family:'Fraunces',serif;color:#fff;font-size:17px}
+.prof-chip{background:rgba(255,255,255,.12);color:#fff;padding:5px 12px;border-radius:20px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px}
+.prof-chip .dot{width:7px;height:7px;background:var(--g4);border-radius:50%}
+.logout-btn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.8);padding:6px 14px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:.15s}
+.logout-btn:hover{background:rgba(255,255,255,.2)}
+
+.container{max-width:1200px;margin:0 auto;padding:28px 24px}
+.portal-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:28px;gap:20px;flex-wrap:wrap}
+.portal-header-left h1{font-family:'Fraunces',serif;font-size:24px;color:var(--g1)}
+.portal-header-left p{color:var(--muted);font-size:14px;margin-top:4px}
+.portal-header-right{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+/* CONTROLS */
+.controls-bar{background:var(--card);border-radius:14px;border:1px solid var(--border);padding:18px 22px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:22px}
+.controls-bar label{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+.ctrl-select{padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;outline:none;background:var(--bg);color:var(--text);cursor:pointer;min-width:150px}
+.ctrl-select:focus{border-color:var(--g3);background:#fff}
+.ctrl-sep{width:1px;height:28px;background:var(--border)}
+
+/* GRADE TABLE */
+.grades-card{background:var(--card);border-radius:16px;border:1px solid var(--border);overflow:hidden}
+.grades-card-header{padding:16px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.grades-card-header h2{font-size:15px;font-weight:700;color:var(--g1)}
+.stats-chips{display:flex;gap:8px}
+.chip{padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700}
+.chip-green{background:var(--light);color:var(--g2)}
+.chip-gold{background:#fef9ec;color:#92400e}
+.chip-red{background:#fee2e2;color:#991b1b}
+
+table{width:100%;border-collapse:collapse}
+thead tr{background:var(--light)}
+th{padding:11px 14px;text-align:left;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+th.note-th{text-align:center;background:#f0f7ff;color:#1d4ed8;min-width:90px}
+td{padding:10px 14px;font-size:13px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafffe}
+
+/* NOTE INPUT */
+.note-cell{text-align:center}
+.note-input{
+  width:64px;padding:6px 8px;border:1.5px solid var(--border);border-radius:8px;
+  font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;text-align:center;
+  outline:none;background:var(--bg);transition:.2s
+}
+.note-input:focus{border-color:var(--g3);background:#fff;box-shadow:0 0 0 3px rgba(46,148,85,.1)}
+.note-input.note-good{border-color:#22c55e;background:#f0fdf4;color:#166534}
+.note-input.note-avg{border-color:var(--gold);background:#fefce8;color:#854d0e}
+.note-input.note-bad{border-color:var(--red);background:#fef2f2;color:#991b1b}
+
+.appr-select{padding:6px 10px;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:12px;outline:none;background:var(--bg);color:var(--text);width:130px}
+.appr-select:focus{border-color:var(--g3);background:#fff}
+.obs-input{padding:6px 10px;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:12px;outline:none;background:var(--bg);width:160px}
+.obs-input:focus{border-color:var(--g3);background:#fff}
+
+/* RANG */
+.rang-badge{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:12px;font-weight:800}
+.rang-1{background:var(--gold);color:var(--g1)}
+.rang-2{background:#e5e7eb;color:#374151}
+.rang-3{background:#d97706;color:#fff}
+.rang-n{background:var(--light);color:var(--muted)}
+
+/* MOYS */
+.moy-badge{font-size:13px;font-weight:800;padding:3px 10px;border-radius:6px}
+.moy-good{background:#dcfce7;color:#166534}
+.moy-avg{background:#fef9c3;color:#854d0e}
+.moy-bad{background:#fee2e2;color:#991b1b}
+
+/* FOOTER BAR */
+.footer-bar{padding:14px 22px;background:var(--light);border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.footer-bar .avg-global{font-family:'Fraunces',serif;font-size:18px;color:var(--g1)}
+.footer-bar .avg-label{font-size:12px;color:var(--muted)}
+
+/* BUTTONS */
+.btn{padding:9px 16px;border-radius:10px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;transition:.15s;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:var(--g2);color:#fff}
+.btn-primary:hover{background:var(--g1);transform:translateY(-1px)}
+.btn-gold{background:var(--gold);color:var(--g1)}
+.btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--muted)}
+.btn-outline:hover{background:var(--card)}
+.btn-red{background:#fee2e2;color:#991b1b}
+
+/* SAVED INDICATOR */
+.save-status{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.save-dot{width:8px;height:8px;border-radius:50%;background:#d1d5db}
+.save-dot.saved{background:#22c55e}
+.save-dot.unsaved{background:var(--gold)}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--g1);color:#fff;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:600;opacity:0;transition:.3s;pointer-events:none;z-index:999;display:flex;align-items:center;gap:8px}
+.toast.show{opacity:1}
+
+/* PRINT */
+@media print{.topbar,.controls-bar,.footer-bar .btn,.btn,.portal-header-right,.logout-btn{display:none!important}body{background:#fff}.grades-card{border:none;box-shadow:none}}
+
+/* MULTI-SUBJECT TABS */
+.subj-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.subj-tab{padding:7px 14px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid var(--border);background:var(--card);color:var(--muted);transition:.15s}
+.subj-tab:hover{background:var(--light)}
+.subj-tab.active{background:var(--g2);color:#fff;border-color:var(--g2)}
+
+.empty{text-align:center;padding:40px;color:var(--muted)}
+.empty-icon{font-size:40px;margin-bottom:10px}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN ══ -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">
+      <span>👨‍🏫</span>
+      <h1>Portail Enseignant</h1>
+      <p>Saisie des notes — École Primaire</p>
+    </div>
+    <div class="login-field">
+      <label>Nom d'utilisateur</label>
+      <input type="text" id="loginInput" placeholder="Ex: smbarga" onkeydown="if(event.key==='Enter')doLogin()"/>
+    </div>
+    <div class="login-field">
+      <label>Mot de passe</label>
+      <input type="password" id="passInput" placeholder="••••••" onkeydown="if(event.key==='Enter')doLogin()"/>
+    </div>
+    <button class="login-btn" onclick="doLogin()">🔐 Se connecter</button>
+    <div class="login-error" id="loginError"></div>
+    <p style="text-align:center;margin-top:18px;font-size:12px;color:var(--muted)">👉 Les comptes sont créés par l'administration</p>
+  </div>
+</div>
+
+<!-- ══ PORTAL ══ -->
+<div id="portalScreen">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-logo">🏫 École Primaire</div>
+      <div class="prof-chip"><span class="dot"></span><span id="profChipName">—</span></div>
+    </div>
+    <button class="logout-btn" onclick="doLogout()">⬅️ Déconnexion</button>
+  </div>
+
+  <div class="container">
+    <div class="portal-header">
+      <div class="portal-header-left">
+        <h1 id="portalTitle">Saisie des Notes</h1>
+        <p id="portalSubtitle">Classe — Matière</p>
+      </div>
+      <div class="portal-header-right">
+        <span class="save-status"><span class="save-dot" id="saveDot"></span><span id="saveLabel">Non enregistré</span></span>
+        <button class="btn btn-primary" onclick="saveNotes()">💾 Enregistrer</button>
+        <button class="btn btn-outline" onclick="window.print()">🖨️ Imprimer</button>
+        <button class="btn btn-gold btn-sm" onclick="exportNotes()">⬇️ CSV</button>
+      </div>
+    </div>
+
+    <!-- Contrôles -->
+    <div class="controls-bar">
+      <label>Période :</label>
+      <select class="ctrl-select" id="periodeSelect" onchange="loadNotes()">
+        <option value="Trimestre 1">Trimestre 1</option>
+        <option value="Trimestre 2">Trimestre 2</option>
+        <option value="Trimestre 3">Trimestre 3</option>
+      </select>
+      <div class="ctrl-sep"></div>
+      <label>Matière :</label>
+      <select class="ctrl-select" id="matiereSelect" onchange="loadNotes()">
+        <!-- rempli dynamiquement -->
+      </select>
+      <div class="ctrl-sep"></div>
+      <label>Trier par :</label>
+      <select class="ctrl-select" id="sortSelect" onchange="renderTable()">
+        <option value="nom">Nom</option>
+        <option value="note_desc">Note ↓</option>
+        <option value="note_asc">Note ↑</option>
+      </select>
+    </div>
+
+    <!-- Table des notes -->
+    <div class="grades-card">
+      <div class="grades-card-header">
+        <h2 id="tableTitle">Liste des élèves</h2>
+        <div class="stats-chips" id="statsChips"></div>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:36px">#</th>
+              <th>Nom complet</th>
+              <th>Sexe</th>
+              <th class="note-th" id="noteColHeader">Note /20</th>
+              <th class="note-th">Appréciation</th>
+              <th>Observations</th>
+              <th class="note-th">Rang</th>
+            </tr>
+          </thead>
+          <tbody id="gradesTableBody"></tbody>
+        </table>
+      </div>
+      <div class="footer-bar">
+        <div>
+          <div class="avg-label">Moyenne de la classe</div>
+          <div class="avg-global" id="classMoyenne">—</div>
+        </div>
+        <div style="display:flex;gap:16px;font-size:13px;color:var(--muted)">
+          <span>✅ <strong id="countGood">0</strong> Bien</span>
+          <span>⚠️ <strong id="countAvg">0</strong> Passable</span>
+          <span>❌ <strong id="countBad">0</strong> Insuffisant</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ════ CONFIG ════
+const N8N_NOTES = 'http://localhost:5678/webhook/notes';
+const MATIERES_ALL = ['Français','Mathématiques','Sciences','Histoire-Géographie','Anglais','EPS','Dessin / Arts','Éducation Civique'];
+
+// ════ DATA ════
+function getEleves(){return JSON.parse(localStorage.getItem('ecole_eleves')||'[]');}
+function getProfs(){return JSON.parse(localStorage.getItem('ecole_professeurs')||'[]');}
+function getNotes(){return JSON.parse(localStorage.getItem('ecole_notes')||'[]');}
+function saveAllNotes(n){localStorage.setItem('ecole_notes',JSON.stringify(n));}
+
+// ════ STATE ════
+let currentProf = null;
+let isDirty = false;
+
+// ════ LOGIN ════
+function doLogin(){
+  const login = document.getElementById('loginInput').value.trim();
+  const pass  = document.getElementById('passInput').value;
+  const err   = document.getElementById('loginError');
+  err.style.display='none';
+  if(!login||!pass){err.textContent='⚠️ Saisissez vos identifiants.';err.style.display='block';return;}
+  const profs = getProfs();
+  const prof  = profs.find(p=>p.login===login && p.password===pass);
+  if(!prof){err.textContent='❌ Identifiants incorrects. Contactez l\'administration.';err.style.display='block';return;}
+  currentProf = prof;
+  sessionStorage.setItem('prof_session', JSON.stringify(prof));
+  openPortal();
+}
+
+function doLogout(){
+  sessionStorage.removeItem('prof_session');
+  currentProf=null;
+  document.getElementById('portalScreen').style.display='none';
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('loginInput').value='';
+  document.getElementById('passInput').value='';
+}
+
+function openPortal(){
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('portalScreen').style.display='block';
+
+  const p = currentProf;
+  document.getElementById('profChipName').textContent = p.sexe+' '+p.nom+' '+p.prenom;
+  document.getElementById('portalTitle').textContent  = 'Notes — Classe '+p.classe;
+  document.getElementById('portalSubtitle').textContent = p.matiere+' · Année scolaire 2025/2026';
+  document.getElementById('tableTitle').textContent   = 'Élèves — Classe '+p.classe;
+
+  // Remplir les matières
+  const matSel = document.getElementById('matiereSelect');
+  const matieres = p.matiere === 'Toutes les matières' ? MATIERES_ALL : [p.matiere];
+  matSel.innerHTML = matieres.map(m=>`<option value="${m}">${m}</option>`).join('');
+
+  loadNotes();
+}
+
+// ════ NOTES LOGIC ════
+function noteKey(idEleve, matiere, periode){
+  return `${currentProf.id}__${idEleve}__${matiere}__${periode}`;
+}
+
+function loadNotes(){
+  renderTable();
+}
+
+function getCurrentSelections(){
+  const periode = document.getElementById('periodeSelect').value;
+  const matiere = document.getElementById('matiereSelect').value;
+  return {periode, matiere};
+}
+
+function renderTable(){
+  if(!currentProf) return;
+  const {periode, matiere} = getCurrentSelections();
+  const sortBy = document.getElementById('sortSelect').value;
+  const allNotes = getNotes();
+  const elevesClasse = getEleves().filter(e=>e.classe===currentProf.classe);
+
+  // Titre dynamique
+  document.getElementById('noteColHeader').textContent = matiere+' /20';
+
+  // Calcul notes et tri
+  let rows = elevesClasse.map(e=>{
+    const key = noteKey(e.id_eleve, matiere, periode);
+    const noteObj = allNotes.find(n=>n.key===key) || {};
+    return {...e, note: noteObj.note!==undefined?noteObj.note:'', appreciation: noteObj.appreciation||'', observation: noteObj.observation||''};
+  });
+
+  if(sortBy==='note_desc') rows.sort((a,b)=>(b.note||0)-(a.note||0));
+  else if(sortBy==='note_asc') rows.sort((a,b)=>(a.note||0)-(b.note||0));
+  else rows.sort((a,b)=>(a.nom+a.prenom).localeCompare(b.nom+b.prenom));
+
+  // Calcul rangs (sur notes renseignées)
+  const noted = rows.filter(r=>r.note!=='').sort((a,b)=>b.note-a.note);
+  const rangMap = {};
+  noted.forEach((r,i)=>rangMap[r.id_eleve]=i+1);
+
+  // Stats
+  const notes = rows.filter(r=>r.note!=='').map(r=>parseFloat(r.note));
+  const moy = notes.length ? (notes.reduce((a,b)=>a+b,0)/notes.length).toFixed(2) : '—';
+  const good = notes.filter(n=>n>=14).length;
+  const avg  = notes.filter(n=>n>=10&&n<14).length;
+  const bad  = notes.filter(n=>n<10).length;
+
+  document.getElementById('classMoyenne').textContent = moy !== '—' ? moy+'/20' : '—';
+  document.getElementById('countGood').textContent = good;
+  document.getElementById('countAvg').textContent  = avg;
+  document.getElementById('countBad').textContent  = bad;
+  document.getElementById('statsChips').innerHTML =
+    `<span class="chip chip-green">Moy: ${moy}</span>
+     <span class="chip chip-gold">${notes.length}/${rows.length} noté(s)</span>`;
+
+  // Render rows
+  document.getElementById('gradesTableBody').innerHTML = rows.length
+    ? rows.map((e,i)=>{
+        const rang = rangMap[e.id_eleve];
+        const noteVal = e.note;
+        const nClass = noteVal==='' ? '' : noteVal>=14 ? 'note-good' : noteVal>=10 ? 'note-avg' : 'note-bad';
+        const moyClass = noteVal==='' ? '' : noteVal>=14 ? 'moy-good' : noteVal>=10 ? 'moy-avg' : 'moy-bad';
+        const rangHtml = rang ? `<span class="rang-badge ${rang<=3?'rang-'+rang:'rang-n'}">${rang}</span>` : '—';
+        const moyHtml  = noteVal!=='' ? `<span class="moy-badge ${moyClass}">${parseFloat(noteVal).toFixed(1)}</span>` : '—';
+        const key = noteKey(e.id_eleve, matiere, periode);
+        return `<tr>
+          <td style="color:var(--muted);font-weight:700">${i+1}</td>
+          <td><strong>${e.nom}</strong> ${e.prenom}</td>
+          <td>${e.sexe==='Masculin'?'👦':'👧'}</td>
+          <td class="note-cell">
+            <input type="number" min="0" max="20" step="0.5"
+              class="note-input ${nClass}" id="note_${key}"
+              value="${noteVal}" placeholder="—"
+              oninput="onNoteInput(this,'${key}')"
+              onchange="colorNote(this)"/>
+          </td>
+          <td>
+            <select class="appr-select" id="appr_${key}" onchange="markDirty()">
+              <option value="">— Appréciation —</option>
+              <option ${e.appreciation==='Excellent'?'selected':''}>Excellent</option>
+              <option ${e.appreciation==='Très bien'?'selected':''}>Très bien</option>
+              <option ${e.appreciation==='Bien'?'selected':''}>Bien</option>
+              <option ${e.appreciation==='Assez bien'?'selected':''}>Assez bien</option>
+              <option ${e.appreciation==='Passable'?'selected':''}>Passable</option>
+              <option ${e.appreciation==='Insuffisant'?'selected':''}>Insuffisant</option>
+              <option ${e.appreciation==='Très insuffisant'?'selected':''}>Très insuffisant</option>
+            </select>
+          </td>
+          <td><input type="text" class="obs-input" id="obs_${key}" value="${e.observation}" placeholder="Observation…" oninput="markDirty()"/></td>
+          <td class="note-cell">${rang ? rangHtml : '—'}</td>
+        </tr>`;
+      }).join('')
+    : '<tr><td colspan="7"><div class="empty"><div class="empty-icon">👦</div>Aucun élève dans cette classe</div></td></tr>';
+}
+
+function onNoteInput(el, key){
+  let v = parseFloat(el.value);
+  if(v>20){el.value=20;v=20;}
+  if(v<0){el.value=0;v=0;}
+  colorNote(el);
+  markDirty();
+}
+function colorNote(el){
+  const v=parseFloat(el.value);
+  el.classList.remove('note-good','note-avg','note-bad');
+  if(!isNaN(v)){
+    if(v>=14) el.classList.add('note-good');
+    else if(v>=10) el.classList.add('note-avg');
+    else el.classList.add('note-bad');
+  }
+}
+function markDirty(){
+  isDirty=true;
+  document.getElementById('saveDot').className='save-dot unsaved';
+  document.getElementById('saveLabel').textContent='Modifications non sauvegardées';
+}
+
+// ════ SAVE ════
+function saveNotes(){
+  const {periode, matiere} = getCurrentSelections();
+  const eleves = getEleves().filter(e=>e.classe===currentProf.classe);
+  let allNotes = getNotes();
+
+  eleves.forEach(e=>{
+    const key = noteKey(e.id_eleve, matiere, periode);
+    const noteEl = document.getElementById('note_'+key);
+    const apprEl = document.getElementById('appr_'+key);
+    const obsEl  = document.getElementById('obs_'+key);
+    if(!noteEl) return;
+    const note = noteEl.value!=='' ? parseFloat(noteEl.value) : '';
+    const appreciation = apprEl ? apprEl.value : '';
+    const observation  = obsEl  ? obsEl.value  : '';
+
+    const idx = allNotes.findIndex(n=>n.key===key);
+    const record = {
+      key, id_eleve:e.id_eleve, nom:e.nom+' '+e.prenom,
+      classe:currentProf.classe, matiere, periode,
+      id_prof:currentProf.id, prof:currentProf.nom+' '+currentProf.prenom,
+      note, appreciation, observation,
+      date_saisie:new Date().toLocaleDateString('fr-FR')
+    };
+    if(idx>=0) allNotes[idx]=record; else allNotes.push(record);
+  });
+
+  saveAllNotes(allNotes);
+  isDirty=false;
+  document.getElementById('saveDot').className='save-dot saved';
+  document.getElementById('saveLabel').textContent='Sauvegardé ✓';
+
+  // Envoyer à n8n (optionnel)
+  fetch(N8N_NOTES,{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({prof:currentProf.id,classe:currentProf.classe,matiere,periode,count:eleves.length})
+  }).catch(()=>{});
+
+  renderTable();
+  showToast('💾 Notes sauvegardées pour '+matiere+' — '+periode);
+}
+
+// ════ EXPORT ════
+function exportNotes(){
+  const {periode, matiere} = getCurrentSelections();
+  const eleves = getEleves().filter(e=>e.classe===currentProf.classe);
+  const allNotes = getNotes();
+  const rows = eleves.map(e=>{
+    const key = noteKey(e.id_eleve, matiere, periode);
+    const n = allNotes.find(x=>x.key===key)||{};
+    return [e.id_eleve,e.nom,e.prenom,e.classe,matiere,periode,n.note||'',n.appreciation||'',n.observation||''].join(',');
+  });
+  const csv=['ID,Nom,Prenom,Classe,Matiere,Periode,Note,Appreciation,Observation',...rows].join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);
+  a.download=`notes_${currentProf.classe}_${matiere}_${periode}.csv`.replace(/ /g,'_');
+  a.click();
+}
+
+// ════ TOAST ════
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ════ RESTORE SESSION ════
+const saved = sessionStorage.getItem('prof_session');
+if(saved){currentProf=JSON.parse(saved);openPortal();}
+</script>
+</body>
+</html>

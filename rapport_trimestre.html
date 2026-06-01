@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>📈 Rapport Trimestriel</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@700;900&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root{--g1:#0d3b1e;--g2:#1a6335;--g3:#2e9455;--g4:#5dbb7a;--gold:#f5b731;--bg:#f0f5f0;--card:#fff;--border:#d4e8d4;--text:#0d2010;--muted:#5a7a5a;--light:#e8f3e8;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text)}
+.topbar{background:var(--g1);padding:0 28px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.topbar-logo{font-family:'Fraunces',serif;color:#fff;font-size:17px}
+.tl{color:rgba(255,255,255,.6);font-size:13px;font-weight:600;padding:6px 12px;border-radius:8px;text-decoration:none;transition:.15s}
+.tl:hover,.tl.active{color:#fff;background:rgba(255,255,255,.12)}
+.container{max-width:1100px;margin:0 auto;padding:28px 24px}
+.page-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:28px;flex-wrap:wrap;gap:12px}
+.page-header h1{font-family:'Fraunces',serif;font-size:24px;color:var(--g1)}
+.page-header p{color:var(--muted);font-size:14px;margin-top:4px}
+.controls{background:var(--card);border-radius:14px;border:1px solid var(--border);padding:18px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:24px}
+.ctrl-label{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.ctrl-sel{padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;outline:none;background:var(--bg);color:var(--text)}
+.ctrl-sel:focus{border-color:var(--g3);background:#fff}
+.btn{padding:9px 16px;border-radius:10px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;transition:.15s;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:var(--g2);color:#fff}.btn-primary:hover{background:var(--g1)}
+.btn-gold{background:var(--gold);color:var(--g1)}.btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--muted)}.btn-outline:hover{background:var(--light)}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.stat-card{background:var(--card);border-radius:14px;border:1px solid var(--border);padding:18px;position:relative;overflow:hidden}
+.stat-card .accent{position:absolute;top:0;right:0;width:50px;height:50px;border-radius:0 14px 0 50px;opacity:.1}
+.sc-green .accent{background:var(--g3)}
+.sc-gold .accent{background:var(--gold)}
+.sc-blue .accent{background:#3b82f6}
+.sc-red .accent{background:#e54c4c}
+.stat-val{font-family:'Fraunces',serif;font-size:30px;font-weight:900;color:var(--g1);line-height:1}
+.stat-lbl{font-size:12px;color:var(--muted);margin-top:6px;font-weight:600}
+.stat-icon{font-size:20px;margin-bottom:10px}
+
+/* CHARTS */
+.charts-row{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin-bottom:24px}
+.chart-card{background:var(--card);border-radius:14px;border:1px solid var(--border);padding:18px}
+.chart-card h3{font-size:14px;font-weight:700;color:var(--g1);margin-bottom:14px}
+
+/* CLASS TABLE */
+.class-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:24px}
+.class-card{background:var(--card);border-radius:14px;border:1px solid var(--border);overflow:hidden}
+.class-card-head{background:linear-gradient(135deg,var(--g1),var(--g2));padding:12px 16px;color:#fff;display:flex;justify-content:space-between;align-items:center}
+.class-card-head .cc-name{font-family:'Fraunces',serif;font-size:16px}
+.class-card-head .cc-moy{font-size:13px;opacity:.8}
+.class-body{padding:10px 0}
+.class-row{display:flex;align-items:center;gap:10px;padding:8px 16px;border-bottom:1px solid var(--border)}
+.class-row:last-child{border-bottom:none}
+.rank-badge{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0}
+.r1{background:var(--gold);color:var(--g1)}.r2{background:#e5e7eb;color:#374151}.r3{background:#d97706;color:#fff}.rn{background:var(--light);color:var(--muted)}
+.class-row .student-name{flex:1;font-size:13px;font-weight:600}
+.note-badge{font-size:12px;font-weight:800;padding:3px 8px;border-radius:6px}
+.nb-good{background:#dcfce7;color:#166534}.nb-avg{background:#fef9c3;color:#854d0e}.nb-bad{background:#fee2e2;color:#991b1b}
+
+/* SUBJECTS TABLE */
+.full-card{background:var(--card);border-radius:14px;border:1px solid var(--border);overflow:hidden;margin-bottom:24px}
+.full-card-header{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between}
+.full-card-header h3{font-size:14px;font-weight:700;color:var(--g1)}
+table{width:100%;border-collapse:collapse}
+thead tr{background:var(--light)}
+th{padding:9px 14px;text-align:left;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+td{padding:10px 14px;font-size:13px;border-bottom:1px solid var(--border)}
+tr:last-child td{border-bottom:none}
+.prog-bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin-top:4px}
+.prog-fill{height:100%;border-radius:3px}
+
+@media print{.topbar,.controls,.btn{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-logo">🏫 École Primaire</div>
+  <div style="display:flex;gap:8px">
+    <a class="tl" href="index.html">🏠 Accueil</a>
+    <a class="tl active" href="#">📈 Rapport</a>
+  </div>
+</div>
+<div class="container">
+  <div class="page-header">
+    <div><h1>📈 Rapport Trimestriel</h1><p>Bilan complet des performances scolaires</p></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-gold" onclick="exportAll()">⬇️ Export CSV complet</button>
+      <button class="btn btn-outline" onclick="window.print()">🖨️ Imprimer</button>
+    </div>
+  </div>
+  <div class="controls">
+    <span class="ctrl-label">Période :</span>
+    <select class="ctrl-sel" id="periodeSelect" onchange="renderAll()">
+      <option value="Trimestre 1">Trimestre 1</option>
+      <option value="Trimestre 2">Trimestre 2</option>
+      <option value="Trimestre 3">Trimestre 3</option>
+    </select>
+  </div>
+
+  <div class="stats-grid" id="statsGrid"></div>
+  <div class="charts-row">
+    <div class="chart-card"><h3>📊 Moyenne par classe</h3><canvas id="chartClasses" height="140"></canvas></div>
+    <div class="chart-card"><h3>📈 Répartition des notes</h3><canvas id="chartDist" height="140"></canvas></div>
+  </div>
+  <div id="classGridWrap"></div>
+  <div class="full-card">
+    <div class="full-card-header"><h3>📚 Moyennes par matière (toute l'école)</h3></div>
+    <table><thead><tr><th>Matière</th><th>Moyenne</th><th>Meilleure note</th><th>Moins bonne</th><th>Progression</th></tr></thead>
+    <tbody id="subjectsTableBody"></tbody></table>
+  </div>
+</div>
+<script>
+const CLASSES=['SIL','CP','CE1','CE2','CM1','CM2'];
+const MATIERES=['Français','Mathématiques','Sciences','Histoire-Géographie','Anglais','EPS','Dessin / Arts','Éducation Civique'];
+let chartC,chartD;
+function getEleves(){return JSON.parse(localStorage.getItem('ecole_eleves')||'[]');}
+function getNotes(){return JSON.parse(localStorage.getItem('ecole_notes')||'[]');}
+
+function calcMoy(notes){
+  const n=notes.filter(x=>x!==null&&x!=='');
+  return n.length?(n.reduce((a,b)=>a+parseFloat(b),0)/n.length):null;
+}
+
+function renderAll(){
+  const periode=document.getElementById('periodeSelect').value;
+  const eleves=getEleves();const allNotes=getNotes();
+
+  // Global stats
+  const periodeNotes=allNotes.filter(n=>n.periode===periode&&n.note!=='');
+  const allMoys=[];
+  eleves.forEach(e=>{
+    const ns=periodeNotes.filter(n=>n.id_eleve===e.id_eleve);
+    const m=calcMoy(ns.map(n=>n.note));
+    if(m!==null) allMoys.push(m);
+  });
+  const moyGlobale=allMoys.length?calcMoy(allMoys).toFixed(2):'—';
+  const tauxReussite=allMoys.length?Math.round(allMoys.filter(m=>m>=10).length/allMoys.length*100):0;
+  const today=new Date().toISOString().split('T')[0];
+  const presences=JSON.parse(localStorage.getItem('ecole_presences_'+today)||'[]');
+  const tauxPres=eleves.length?Math.round(presences.filter(p=>p.statut==='present').length/eleves.length*100):0;
+
+  document.getElementById('statsGrid').innerHTML=`
+    <div class="stat-card sc-green"><div class="accent"></div><div class="stat-icon">📊</div><div class="stat-val">${moyGlobale}</div><div class="stat-lbl">Moyenne générale</div></div>
+    <div class="stat-card sc-gold"><div class="accent"></div><div class="stat-icon">✅</div><div class="stat-val">${tauxReussite}%</div><div class="stat-lbl">Taux de réussite</div></div>
+    <div class="stat-card sc-blue"><div class="accent"></div><div class="stat-icon">📝</div><div class="stat-val">${periodeNotes.length}</div><div class="stat-lbl">Notes saisies</div></div>
+    <div class="stat-card sc-red"><div class="accent"></div><div class="stat-icon">🏫</div><div class="stat-val">${tauxPres}%</div><div class="stat-lbl">Présence aujourd'hui</div></div>`;
+
+  // Charts
+  const classMoys=CLASSES.map(cl=>{
+    const ce=eleves.filter(e=>e.classe===cl);
+    const moys=ce.map(e=>{const ns=periodeNotes.filter(n=>n.id_eleve===e.id_eleve);return calcMoy(ns.map(n=>n.note));}).filter(m=>m!==null);
+    return calcMoy(moys);
+  });
+  if(chartC) chartC.destroy();
+  chartC=new Chart(document.getElementById('chartClasses'),{type:'bar',data:{labels:CLASSES,
+    datasets:[{label:'Moyenne',data:classMoys.map(m=>m?parseFloat(m.toFixed(2)):null),
+      backgroundColor:['#2e9455','#3aaa65','#48c07a','#5dbb7a','#72d695','#88e0aa'],borderRadius:8,borderSkipped:false}]},
+    options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,max:20,grid:{color:'#e8f3e8'}},x:{grid:{display:false}}}}});
+
+  const good=allMoys.filter(m=>m>=14).length;
+  const avg=allMoys.filter(m=>m>=10&&m<14).length;
+  const bad=allMoys.filter(m=>m<10).length;
+  if(chartD) chartD.destroy();
+  chartD=new Chart(document.getElementById('chartDist'),{type:'doughnut',data:{
+    labels:['≥14 (Bien)','10-14 (Passable)','<10 (Insuffisant)'],
+    datasets:[{data:[good,avg,bad],backgroundColor:['#22c55e','#f5b731','#ef4444'],borderWidth:0,hoverOffset:6}]},
+    options:{plugins:{legend:{position:'bottom'}},cutout:'65%'}});
+
+  // Class cards
+  let classHTML='<div class="class-grid">';
+  CLASSES.forEach(cl=>{
+    const ce=eleves.filter(e=>e.classe===cl);
+    const rows=ce.map(e=>{
+      const ns=periodeNotes.filter(n=>n.id_eleve===e.id_eleve);
+      return{name:e.nom+' '+e.prenom,moy:calcMoy(ns.map(n=>n.note))};
+    }).filter(r=>r.moy!==null).sort((a,b)=>b.moy-a.moy).slice(0,5);
+    const clMoy=calcMoy(rows.map(r=>r.moy));
+    classHTML+=`<div class="class-card">
+      <div class="class-card-head"><span class="cc-name">Classe ${cl}</span><span class="cc-moy">Moy: ${clMoy?clMoy.toFixed(1):'—'}/20</span></div>
+      <div class="class-body">`;
+    if(!rows.length) classHTML+='<div style="padding:14px;text-align:center;color:var(--muted);font-size:12px">Aucune note saisie</div>';
+    rows.forEach((r,i)=>{
+      const rc=i===0?'r1':i===1?'r2':i===2?'r3':'rn';
+      const nc=r.moy>=14?'nb-good':r.moy>=10?'nb-avg':'nb-bad';
+      classHTML+=`<div class="class-row"><div class="rank-badge ${rc}">${i+1}</div><div class="student-name">${r.name}</div><span class="note-badge ${nc}">${r.moy.toFixed(1)}</span></div>`;
+    });
+    classHTML+='</div></div>';
+  });
+  classHTML+='</div>';
+  document.getElementById('classGridWrap').innerHTML=classHTML;
+
+  // Subjects table
+  document.getElementById('subjectsTableBody').innerHTML=MATIERES.map(mat=>{
+    const ns=periodeNotes.filter(n=>n.matiere===mat&&n.note!=='').map(n=>parseFloat(n.note));
+    if(!ns.length) return`<tr><td>${mat}</td><td colspan="4" style="color:var(--muted)">Aucune note</td></tr>`;
+    const moy=calcMoy(ns);const max=Math.max(...ns);const min=Math.min(...ns);
+    const pct=Math.round(moy/20*100);
+    const col=moy>=14?'#22c55e':moy>=10?'#f5b731':'#ef4444';
+    return`<tr><td style="font-weight:600">${mat}</td>
+      <td><strong style="color:${col}">${moy.toFixed(2)}/20</strong><div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:${col}"></div></div></td>
+      <td><span class="note-badge nb-good">${max.toFixed(1)}</span></td>
+      <td><span class="note-badge nb-bad">${min.toFixed(1)}</span></td>
+      <td style="color:var(--muted);font-size:12px">${ns.length} note(s)</td>
+    </tr>`;
+  }).join('');
+}
+
+function exportAll(){
+  const periode=document.getElementById('periodeSelect').value;
+  const eleves=getEleves();const allNotes=getNotes();
+  const rows=['Classe,Nom,Prénom,'+MATIERES.join(',')+',Moyenne'];
+  CLASSES.forEach(cl=>{
+    eleves.filter(e=>e.classe===cl).forEach(e=>{
+      const mats=MATIERES.map(m=>{const n=allNotes.find(x=>x.id_eleve===e.id_eleve&&x.matiere===m&&x.periode===periode);return n&&n.note!==''?n.note:'';});
+      const noted=mats.filter(m=>m!=='');
+      const moy=noted.length?(noted.reduce((a,b)=>a+parseFloat(b),0)/noted.length).toFixed(2):'';
+      rows.push(`${cl},${e.nom},${e.prenom},${mats.join(',')},${moy}`);
+    });
+  });
+  const csv=rows.join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);
+  a.download=`rapport_${periode.replace(' ','_')}.csv`;a.click();
+}
+
+renderAll();
+</script>
+</body>
+</html>

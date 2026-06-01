@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>📄 Bulletins de Notes</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@700;900&display=swap" rel="stylesheet"/>
+<style>
+:root{--g1:#0d3b1e;--g2:#1a6335;--g3:#2e9455;--gold:#f5b731;--bg:#f0f5f0;--card:#fff;--border:#d4e8d4;--text:#0d2010;--muted:#5a7a5a;--light:#e8f3e8;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text)}
+.topbar{background:var(--g1);padding:0 28px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.topbar-logo{font-family:'Fraunces',serif;color:#fff;font-size:17px}
+.topbar-links{display:flex;gap:8px}
+.tl{color:rgba(255,255,255,.6);font-size:13px;font-weight:600;padding:6px 12px;border-radius:8px;text-decoration:none;transition:.15s}
+.tl:hover,.tl.active{color:#fff;background:rgba(255,255,255,.12)}
+.container{max-width:960px;margin:0 auto;padding:28px 24px}
+.page-header{margin-bottom:24px}
+.page-header h1{font-family:'Fraunces',serif;font-size:24px;color:var(--g1)}
+.page-header p{color:var(--muted);font-size:14px;margin-top:4px}
+.controls{background:var(--card);border-radius:14px;border:1px solid var(--border);padding:20px;display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;margin-bottom:24px}
+.ctrl-group{display:flex;flex-direction:column;gap:5px;flex:1;min-width:160px}
+.ctrl-group label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.ctrl-group select,.ctrl-group input{padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:14px;outline:none;background:var(--bg);color:var(--text)}
+.ctrl-group select:focus,.ctrl-group input:focus{border-color:var(--g3);background:#fff}
+.btn{padding:10px 18px;border-radius:10px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;transition:.15s;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:var(--g2);color:#fff}
+.btn-primary:hover{background:var(--g1)}
+.btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--muted)}
+.btn-outline:hover{background:var(--light)}
+
+/* ── BULLETIN ── */
+#bulletinWrap{display:none}
+.bulletin{background:#fff;border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:20px;max-width:800px;margin-left:auto;margin-right:auto}
+.bul-head{background:linear-gradient(135deg,var(--g1),var(--g2));padding:24px 28px;color:#fff;display:flex;justify-content:space-between;align-items:flex-start}
+.bul-school{font-family:'Fraunces',serif;font-size:20px}
+.bul-sub{font-size:11px;opacity:.7;text-transform:uppercase;letter-spacing:.8px;margin-top:3px}
+.bul-title{font-family:'Fraunces',serif;font-size:16px;text-align:right}
+.bul-periode{font-size:12px;opacity:.7;margin-top:2px;text-align:right}
+.bul-student{background:var(--light);padding:16px 28px;display:flex;gap:24px;flex-wrap:wrap;border-bottom:1px solid var(--border)}
+.bul-student-field{display:flex;flex-direction:column;gap:2px}
+.bul-student-field .lbl{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.bul-student-field .val{font-size:14px;font-weight:700;color:var(--g1)}
+.bul-table{width:100%;border-collapse:collapse}
+.bul-table th{padding:9px 14px;text-align:left;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;background:var(--light);border-bottom:1px solid var(--border)}
+.bul-table td{padding:11px 14px;font-size:13px;border-bottom:1px solid var(--border)}
+.bul-table tr:last-child td{border-bottom:none}
+.bul-table tr:hover td{background:#fafffe}
+.bul-table .note-val{font-weight:800;font-size:14px;text-align:center}
+.note-good{color:#166534}
+.note-avg{color:#854d0e}
+.note-bad{color:#991b1b}
+.bul-table .subj-name{font-weight:600}
+.bul-footer{background:var(--light);padding:16px 28px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;border-top:2px solid var(--border)}
+.bul-moy{font-family:'Fraunces',serif;font-size:22px;color:var(--g1)}
+.bul-moy-label{font-size:12px;color:var(--muted)}
+.bul-rang{background:var(--g1);color:#fff;padding:6px 14px;border-radius:8px;font-weight:800;font-size:13px}
+.bul-appr-box{padding:14px 28px;border-top:1px solid var(--border);font-size:13px}
+.bul-appr-box label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:4px}
+.bul-appr-box textarea{width:100%;padding:10px;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;resize:none;outline:none;background:var(--bg)}
+.bul-appr-box textarea:focus{border-color:var(--g3);background:#fff}
+.bul-sign{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:16px 28px;border-top:1px solid var(--border)}
+.sign-box{text-align:center;padding:20px 10px;border:1px dashed var(--border);border-radius:8px}
+.sign-box .sign-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.sign-box .sign-line{margin-top:24px;border-top:1px solid var(--border);padding-top:6px;font-size:11px;color:var(--muted)}
+
+.empty-state{text-align:center;padding:48px;color:var(--muted)}
+.empty-icon{font-size:48px;margin-bottom:12px;display:block}
+
+@media print{
+  .topbar,.controls,.btn{display:none!important}
+  body{background:#fff}
+  #bulletinWrap{display:block!important}
+  .bulletin{border:1px solid #ccc;border-radius:0;page-break-after:always}
+  .bul-appr-box textarea{border:none;background:transparent}
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-logo">🏫 École Primaire</div>
+  <div class="topbar-links">
+    <a class="tl" href="index.html">🏠 Accueil</a>
+    <a class="tl" href="dashboard_ecole.html">📊 Dashboard</a>
+    <a class="tl active" href="#">📄 Bulletins</a>
+  </div>
+</div>
+<div class="container">
+  <div class="page-header">
+    <h1>📄 Bulletins de Notes</h1>
+    <p>Générez et imprimez le bulletin officiel de chaque élève</p>
+  </div>
+  <div class="controls">
+    <div class="ctrl-group">
+      <label>Élève</label>
+      <select id="eleveSelect" onchange="updateBulletin()"><option value="">— Sélectionner un élève —</option></select>
+    </div>
+    <div class="ctrl-group">
+      <label>Période</label>
+      <select id="periodeSelect" onchange="updateBulletin()">
+        <option value="Trimestre 1">Trimestre 1</option>
+        <option value="Trimestre 2">Trimestre 2</option>
+        <option value="Trimestre 3">Trimestre 3</option>
+      </select>
+    </div>
+    <div class="ctrl-group" style="flex:0">
+      <label>&nbsp;</label>
+      <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimer</button>
+    </div>
+    <div class="ctrl-group" style="flex:0">
+      <label>&nbsp;</label>
+      <button class="btn btn-outline" onclick="genererTous()">📋 Tous les élèves</button>
+    </div>
+  </div>
+  <div id="bulletinWrap">
+    <div id="bulletinContent"></div>
+  </div>
+  <div id="emptyState" class="empty-state">
+    <span class="empty-icon">📄</span>
+    <p>Sélectionnez un élève pour générer son bulletin</p>
+  </div>
+</div>
+<script>
+const MATIERES=['Français','Mathématiques','Sciences','Histoire-Géographie','Anglais','EPS','Dessin / Arts','Éducation Civique'];
+function getEleves(){return JSON.parse(localStorage.getItem('ecole_eleves')||'[]');}
+function getNotes(){return JSON.parse(localStorage.getItem('ecole_notes')||'[]');}
+function getProfs(){return JSON.parse(localStorage.getItem('ecole_professeurs')||'[]');}
+
+// Remplir le select élèves
+function initSelect(){
+  const eleves=getEleves();
+  const sel=document.getElementById('eleveSelect');
+  sel.innerHTML='<option value="">— Sélectionner un élève —</option>'+
+    eleves.map(e=>`<option value="${e.id_eleve}">${e.nom} ${e.prenom} — ${e.classe}</option>`).join('');
+}
+
+function getBulletinData(eleve,periode){
+  const allNotes=getNotes();
+  const profs=getProfs();
+  const classeEleves=getEleves().filter(e=>e.classe===eleve.classe);
+  const matieres=[];
+  MATIERES.forEach(mat=>{
+    const noteObj=allNotes.find(n=>n.id_eleve===eleve.id_eleve&&n.matiere===mat&&n.periode===periode);
+    const prof=profs.find(p=>p.classe===eleve.classe&&p.matiere===mat)||profs.find(p=>p.classe===eleve.classe&&p.matiere==='Toutes les matières');
+    const moyClasse=calcMoyClasse(classeEleves,mat,periode,allNotes);
+    matieres.push({mat,note:noteObj?noteObj.note:'',appreciation:noteObj?noteObj.appreciation:'',prof:prof?prof.nom+' '+prof.prenom:'—',moyClasse});
+  });
+  // Calcul moyenne générale
+  const noted=matieres.filter(m=>m.note!=='');
+  const moy=noted.length?(noted.reduce((s,m)=>s+parseFloat(m.note),0)/noted.length).toFixed(2):'—';
+  // Rang dans la classe
+  const classeMoys=classeEleves.map(e=>{
+    const ns=allNotes.filter(n=>n.id_eleve===e.id_eleve&&n.periode===periode&&n.note!=='');
+    const m=ns.length?(ns.reduce((s,n)=>s+parseFloat(n.note),0)/ns.length):0;
+    return{id:e.id_eleve,moy:m};
+  }).sort((a,b)=>b.moy-a.moy);
+  const rang=classeMoys.findIndex(x=>x.id===eleve.id_eleve)+1||'—';
+  return{matieres,moy,rang,total:classeEleves.length};
+}
+
+function calcMoyClasse(eleves,mat,periode,allNotes){
+  const notes=eleves.map(e=>{const n=allNotes.find(x=>x.id_eleve===e.id_eleve&&x.matiere===mat&&x.periode===periode);return n&&n.note!==''?parseFloat(n.note):null;}).filter(n=>n!==null);
+  return notes.length?(notes.reduce((a,b)=>a+b,0)/notes.length).toFixed(1):'—';
+}
+
+function noteClass(n){if(n===''||n==='—')return '';return parseFloat(n)>=14?'note-good':parseFloat(n)>=10?'note-avg':'note-bad';}
+
+function renderBulletin(eleve,periode){
+  const d=getBulletinData(eleve,periode);
+  const moyClass=d.moy!=='—'?(parseFloat(d.moy)>=14?'note-good':parseFloat(d.moy)>=10?'note-avg':'note-bad'):'';
+  return`<div class="bulletin">
+    <div class="bul-head">
+      <div><div class="bul-school">🏫 École Primaire</div><div class="bul-sub">Année scolaire 2025/2026</div></div>
+      <div><div class="bul-title">BULLETIN DE NOTES</div><div class="bul-periode">${periode}</div></div>
+    </div>
+    <div class="bul-student">
+      <div class="bul-student-field"><div class="lbl">Nom complet</div><div class="val">${eleve.nom} ${eleve.prenom}</div></div>
+      <div class="bul-student-field"><div class="lbl">Classe</div><div class="val">${eleve.classe}</div></div>
+      <div class="bul-student-field"><div class="lbl">ID Élève</div><div class="val" style="font-family:monospace;font-size:12px">${eleve.id_eleve}</div></div>
+      <div class="bul-student-field"><div class="lbl">Date d'inscription</div><div class="val">${eleve.date_inscription||'—'}</div></div>
+    </div>
+    <table class="bul-table">
+      <thead><tr><th>Matière</th><th>Enseignant</th><th style="text-align:center">Note /20</th><th style="text-align:center">Moy. classe</th><th>Appréciation</th></tr></thead>
+      <tbody>
+        ${d.matieres.map(m=>`<tr>
+          <td class="subj-name">${m.mat}</td>
+          <td style="color:var(--muted);font-size:12px">${m.prof}</td>
+          <td class="note-val ${noteClass(m.note)}">${m.note!==''?parseFloat(m.note).toFixed(1):'—'}</td>
+          <td style="text-align:center;color:var(--muted);font-size:12px">${m.moyClasse}</td>
+          <td style="font-size:12px;color:var(--muted)">${m.appreciation||'—'}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+    <div class="bul-footer">
+      <div><div class="bul-moy-label">Moyenne générale</div><div class="bul-moy ${moyClass}">${d.moy}/20</div></div>
+      <div style="text-align:center"><div style="font-size:11px;color:var(--muted);margin-bottom:4px">Classement</div><div class="bul-rang">${d.rang}ᵉ / ${d.total}</div></div>
+      <div style="text-align:right"><div style="font-size:11px;color:var(--muted);margin-bottom:4px">Matières notées</div><div style="font-weight:700;color:var(--g1)">${d.matieres.filter(m=>m.note!=='').length} / ${d.matieres.length}</div></div>
+    </div>
+    <div class="bul-appr-box">
+      <label>Appréciation générale du conseil de classe</label>
+      <textarea rows="2" placeholder="Élève sérieux et appliqué. Continuez vos efforts…"></textarea>
+    </div>
+    <div class="bul-sign">
+      <div class="sign-box"><div class="sign-label">Le Directeur</div><div class="sign-line">Signature et cachet</div></div>
+      <div class="sign-box"><div class="sign-label">Enseignant principal</div><div class="sign-line">Signature</div></div>
+      <div class="sign-box"><div class="sign-label">Parent / Tuteur</div><div class="sign-line">Lu et approuvé</div></div>
+    </div>
+  </div>`;
+}
+
+function updateBulletin(){
+  const id=document.getElementById('eleveSelect').value;
+  const periode=document.getElementById('periodeSelect').value;
+  if(!id){document.getElementById('bulletinWrap').style.display='none';document.getElementById('emptyState').style.display='block';return;}
+  const eleve=getEleves().find(e=>e.id_eleve===id);
+  if(!eleve) return;
+  document.getElementById('bulletinContent').innerHTML=renderBulletin(eleve,periode);
+  document.getElementById('bulletinWrap').style.display='block';
+  document.getElementById('emptyState').style.display='none';
+}
+
+function genererTous(){
+  const periode=document.getElementById('periodeSelect').value;
+  const eleves=getEleves();
+  if(!eleves.length){alert('Aucun élève dans le système.');return;}
+  document.getElementById('bulletinContent').innerHTML=eleves.map(e=>renderBulletin(e,periode)).join('');
+  document.getElementById('bulletinWrap').style.display='block';
+  document.getElementById('emptyState').style.display='none';
+  window.print();
+}
+
+initSelect();
+</script>
+</body>
+</html>

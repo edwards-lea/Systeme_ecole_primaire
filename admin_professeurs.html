@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>👨‍💼 Administration — Gestion des Enseignants</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@700;900&display=swap" rel="stylesheet"/>
+<style>
+:root{--g1:#0d3b1e;--g2:#1a6335;--g3:#2e9455;--gold:#f5b731;--bg:#f0f5f0;--card:#fff;--border:#d4e8d4;--text:#0d2010;--muted:#5a7a5a;--light:#e8f3e8;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.topbar{background:var(--g1);padding:0 32px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.2)}
+.topbar-logo{font-family:'Fraunces',serif;color:#fff;font-size:18px}
+.topbar-links{display:flex;gap:8px}
+.topbar-link{color:rgba(255,255,255,.6);font-size:13px;font-weight:600;padding:6px 14px;border-radius:8px;cursor:pointer;text-decoration:none;transition:.15s}
+.topbar-link:hover{color:#fff;background:rgba(255,255,255,.1)}
+.topbar-link.active{color:#fff;background:rgba(255,255,255,.15)}
+.container{max-width:1100px;margin:0 auto;padding:32px 24px}
+.page-header{margin-bottom:28px}
+.page-header h1{font-family:'Fraunces',serif;font-size:26px;color:var(--g1)}
+.page-header p{color:var(--muted);font-size:14px;margin-top:4px}
+.mini-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}
+.mini-stat{background:var(--card);border-radius:12px;border:1px solid var(--border);padding:16px;text-align:center}
+.mini-stat .val{font-family:'Fraunces',serif;font-size:28px;font-weight:900;color:var(--g1)}
+.mini-stat .lbl{font-size:12px;color:var(--muted);margin-top:4px;font-weight:600}
+.grid-2{display:grid;grid-template-columns:400px 1fr;gap:24px;align-items:start}
+.card{background:var(--card);border-radius:16px;border:1px solid var(--border);overflow:hidden}
+.card-header{padding:18px 24px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.card-header h2{font-size:15px;font-weight:700;color:var(--g1)}
+.card-body{padding:24px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-group{margin-bottom:14px}
+.form-group label{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;display:block}
+.form-group label span{color:#e54c4c}
+.form-group input,.form-group select{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:14px;outline:none;background:var(--bg);color:var(--text);transition:.2s}
+.form-group input:focus,.form-group select:focus{border-color:var(--g3);background:#fff;box-shadow:0 0 0 3px rgba(46,148,85,.1)}
+.divider{border:none;border-top:1px solid var(--border);margin:18px 0}
+.btn{padding:10px 18px;border-radius:10px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;transition:.15s;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:var(--g2);color:#fff;width:100%;justify-content:center;padding:12px}
+.btn-primary:hover{background:var(--g1)}
+.btn-danger{background:#fee2e2;color:#991b1b;padding:6px 10px;font-size:12px;border-radius:8px;border:none;cursor:pointer;font-weight:700}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--muted)}
+.btn-outline:hover{background:var(--light)}
+.search-row{display:flex;gap:10px;padding:14px;border-bottom:1px solid var(--border)}
+.search-row input,.search-row select{padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;outline:none;background:var(--bg)}
+.search-row input{flex:1}
+table{width:100%;border-collapse:collapse}
+thead tr{background:var(--light)}
+th{padding:10px 14px;text-align:left;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+td{padding:11px 14px;font-size:13px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--light)}
+.badge{font-size:11px;font-weight:700;padding:3px 9px;border-radius:6px;display:inline-block}
+.badge-classe{background:var(--light);color:var(--g2)}
+.badge-matiere{background:#eff6ff;color:#1d4ed8}
+.prof-cell{display:flex;align-items:center;gap:10px}
+.prof-avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;background:var(--light)}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--g1);color:#fff;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:600;opacity:0;transition:.3s;pointer-events:none;z-index:999}
+.toast.show{opacity:1}
+.empty{text-align:center;padding:40px;color:var(--muted)}
+.empty-icon{font-size:40px;margin-bottom:10px}
+.err-box{color:#c0392b;font-size:13px;padding:10px;background:#fdf0ef;border-radius:8px;border-left:3px solid #e05050;display:none;margin-bottom:12px}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.animate{animation:fadeIn .35s ease}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-logo">🏫 École Primaire &nbsp;<span style="opacity:.4;font-size:13px;font-family:'DM Sans',sans-serif;font-weight:400">— Administration</span></div>
+  <div class="topbar-links">
+    <a class="topbar-link" href="dashboard_ecole.html">📊 Dashboard</a>
+    <a class="topbar-link" href="formulaire_inscription.html">✍️ Inscription</a>
+    <a class="topbar-link active" href="#">👨‍🏫 Enseignants</a>
+    <a class="topbar-link" href="portail_notes.html">📝 Portail Notes</a>
+  </div>
+</div>
+
+<div class="container">
+  <div class="page-header animate">
+    <h1>👨‍🏫 Gestion des Enseignants</h1>
+    <p>Enregistrez les enseignants et assignez-leur une classe et une matière</p>
+  </div>
+
+  <div class="mini-stats animate">
+    <div class="mini-stat"><div class="val" id="statProfs">0</div><div class="lbl">Enseignants</div></div>
+    <div class="mini-stat"><div class="val" id="statClasses">0</div><div class="lbl">Classes couvertes</div></div>
+    <div class="mini-stat"><div class="val" id="statMat">0</div><div class="lbl">Matières</div></div>
+  </div>
+
+  <div class="grid-2">
+    <!-- FORMULAIRE -->
+    <div class="card animate">
+      <div class="card-header"><h2>➕ Ajouter un enseignant</h2></div>
+      <div class="card-body">
+        <div class="form-row">
+          <div class="form-group"><label>Nom <span>*</span></label><input type="text" id="nom" placeholder="Mbarga"/></div>
+          <div class="form-group"><label>Prénom <span>*</span></label><input type="text" id="prenom" placeholder="Sylvie"/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Titre</label>
+            <select id="sexe"><option value="Madame">Madame</option><option value="Monsieur">Monsieur</option></select>
+          </div>
+          <div class="form-group"><label>Téléphone</label><input type="tel" id="telephone" placeholder="6XXXXXXXX"/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Classe assignée <span>*</span></label>
+            <select id="classe">
+              <option value="">Sélectionner</option>
+              <option>SIL</option><option>CP</option><option>CE1</option><option>CE2</option><option>CM1</option><option>CM2</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Matière <span>*</span></label>
+            <select id="matiere">
+              <option value="">Sélectionner</option>
+              <option>Toutes les matières</option>
+              <option>Français</option><option>Mathématiques</option><option>Sciences</option>
+              <option>Histoire-Géographie</option><option>Anglais</option><option>EPS</option>
+              <option>Dessin / Arts</option><option>Éducation Civique</option>
+            </select>
+          </div>
+        </div>
+        <hr class="divider"/>
+        <p style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px">🔐 Identifiants de connexion</p>
+        <div class="form-row">
+          <div class="form-group"><label>Nom d'utilisateur <span>*</span></label><input type="text" id="login" placeholder="smbarga"/></div>
+          <div class="form-group"><label>Mot de passe <span>*</span></label><input type="password" id="password" placeholder="Min. 4 caractères"/></div>
+        </div>
+        <div class="err-box" id="formError"></div>
+        <button class="btn btn-primary" onclick="ajouterProf()">✅ Enregistrer l'enseignant</button>
+      </div>
+    </div>
+
+    <!-- LISTE -->
+    <div class="card animate">
+      <div class="card-header">
+        <h2>📋 Enseignants (<span id="countProfs">0</span>)</h2>
+        <button class="btn btn-outline btn-sm" onclick="exportProfs()">⬇️ CSV</button>
+      </div>
+      <div class="search-row">
+        <input type="text" id="searchProf" placeholder="🔍 Rechercher…" oninput="renderProfs()"/>
+        <select id="filterClasse" onchange="renderProfs()">
+          <option value="">Toutes classes</option>
+          <option>SIL</option><option>CP</option><option>CE1</option><option>CE2</option><option>CM1</option><option>CM2</option>
+        </select>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Enseignant</th><th>Classe</th><th>Matière</th><th>Login</th><th></th></tr></thead>
+          <tbody id="profsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+function getProfs(){return JSON.parse(localStorage.getItem('ecole_professeurs')||'[]');}
+function saveProfs(p){localStorage.setItem('ecole_professeurs',JSON.stringify(p));}
+
+function ajouterProf(){
+  const nom=document.getElementById('nom').value.trim();
+  const prenom=document.getElementById('prenom').value.trim();
+  const sexe=document.getElementById('sexe').value;
+  const tel=document.getElementById('telephone').value.trim();
+  const classe=document.getElementById('classe').value;
+  const matiere=document.getElementById('matiere').value;
+  const login=document.getElementById('login').value.trim();
+  const password=document.getElementById('password').value;
+  const err=document.getElementById('formError');
+  err.style.display='none';
+  if(!nom||!prenom||!classe||!matiere||!login||!password){err.textContent='⚠️ Tous les champs * sont obligatoires.';err.style.display='block';return;}
+  if(password.length<4){err.textContent='⚠️ Mot de passe trop court (min. 4 caractères).';err.style.display='block';return;}
+  const profs=getProfs();
+  if(profs.find(p=>p.login===login)){err.textContent='⚠️ Ce nom d\'utilisateur existe déjà.';err.style.display='block';return;}
+  const id='PROF-'+Date.now();
+  profs.push({id,nom,prenom,sexe,telephone:tel,classe,matiere,login,password,date_ajout:new Date().toLocaleDateString('fr-FR')});
+  saveProfs(profs);
+  ['nom','prenom','telephone','login','password'].forEach(f=>document.getElementById(f).value='');
+  document.getElementById('classe').value='';document.getElementById('matiere').value='';
+  renderProfs();updateStats();
+  showToast('✅ '+sexe+' '+nom+' '+prenom+' enregistré(e) !');
+}
+
+function supprimerProf(id){
+  if(!confirm('Supprimer cet enseignant ?'))return;
+  saveProfs(getProfs().filter(p=>p.id!==id));
+  renderProfs();updateStats();showToast('🗑️ Enseignant supprimé');
+}
+
+function renderProfs(){
+  const q=(document.getElementById('searchProf').value||'').toLowerCase();
+  const cl=document.getElementById('filterClasse').value;
+  const profs=getProfs().filter(p=>(p.nom+' '+p.prenom).toLowerCase().includes(q)&&(!cl||p.classe===cl));
+  document.getElementById('countProfs').textContent=profs.length;
+  const tbody=document.getElementById('profsTableBody');
+  if(!profs.length){tbody.innerHTML='<tr><td colspan="5"><div class="empty"><div class="empty-icon">👨‍🏫</div>Aucun enseignant enregistré</div></td></tr>';return;}
+  tbody.innerHTML=profs.map(p=>`
+    <tr>
+      <td><div class="prof-cell">
+        <div class="prof-avatar">${p.sexe==='Madame'?'👩‍🏫':'👨‍🏫'}</div>
+        <div><div style="font-weight:700">${p.nom} ${p.prenom}</div>
+        <div style="font-size:11px;color:var(--muted)">${p.sexe} · ${p.telephone||'—'}</div></div>
+      </div></td>
+      <td><span class="badge badge-classe">${p.classe}</span></td>
+      <td><span class="badge badge-matiere">${p.matiere}</span></td>
+      <td><code style="font-size:12px;background:var(--light);padding:2px 7px;border-radius:5px">${p.login}</code></td>
+      <td><button class="btn-danger" onclick="supprimerProf('${p.id}')">🗑️</button></td>
+    </tr>`).join('');
+}
+
+function updateStats(){
+  const p=getProfs();
+  document.getElementById('statProfs').textContent=p.length;
+  document.getElementById('statClasses').textContent=[...new Set(p.map(x=>x.classe))].length;
+  document.getElementById('statMat').textContent=[...new Set(p.map(x=>x.matiere))].length;
+}
+
+function exportProfs(){
+  const p=getProfs();
+  const rows=p.map(x=>[x.id,x.nom,x.prenom,x.sexe,x.classe,x.matiere,x.login,x.date_ajout].join(','));
+  const csv=['ID,Nom,Prenom,Sexe,Classe,Matiere,Login,Date',...rows].join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='enseignants.csv';a.click();
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+renderProfs();updateStats();
+</script>
+</body>
+</html>

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>📅 Emploi du Temps</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@700;900&display=swap" rel="stylesheet"/>
+<style>
+:root{--g1:#0d3b1e;--g2:#1a6335;--g3:#2e9455;--gold:#f5b731;--bg:#f0f5f0;--card:#fff;--border:#d4e8d4;--text:#0d2010;--muted:#5a7a5a;--light:#e8f3e8;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text)}
+.topbar{background:var(--g1);padding:0 28px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.topbar-logo{font-family:'Fraunces',serif;color:#fff;font-size:17px}
+.tl{color:rgba(255,255,255,.6);font-size:13px;font-weight:600;padding:6px 12px;border-radius:8px;text-decoration:none;transition:.15s}
+.tl:hover,.tl.active{color:#fff;background:rgba(255,255,255,.12)}
+.container{max-width:1100px;margin:0 auto;padding:28px 24px}
+.page-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px;flex-wrap:wrap;gap:12px}
+.page-header h1{font-family:'Fraunces',serif;font-size:24px;color:var(--g1)}
+.page-header p{color:var(--muted);font-size:14px;margin-top:4px}
+.controls{background:var(--card);border-radius:14px;border:1px solid var(--border);padding:18px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:22px}
+.ctrl-label{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.ctrl-sel{padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;outline:none;background:var(--bg);color:var(--text);cursor:pointer}
+.ctrl-sel:focus{border-color:var(--g3);background:#fff}
+.btn{padding:9px 16px;border-radius:10px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;transition:.15s;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:var(--g2);color:#fff}.btn-primary:hover{background:var(--g1)}
+.btn-danger{background:#fee2e2;color:#991b1b}.btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--muted)}.btn-outline:hover{background:var(--light)}
+
+/* GRID */
+.edt-card{background:var(--card);border-radius:16px;border:1px solid var(--border);overflow:auto}
+.edt-table{border-collapse:collapse;width:100%;min-width:700px}
+.edt-table th{padding:10px 8px;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;text-align:center;background:var(--light);border-bottom:2px solid var(--border);border-right:1px solid var(--border)}
+.edt-table th:first-child{width:90px;text-align:left;padding-left:14px}
+.edt-table td{padding:4px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);vertical-align:top;height:64px;width:calc((100% - 90px)/5)}
+.edt-table td:first-child{background:var(--light);padding:0;width:90px;min-width:90px}
+.time-cell{height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:12px;font-weight:700;color:var(--muted);padding:6px}
+.time-cell .start{font-size:13px;font-weight:800;color:var(--g2)}
+.time-cell .end{font-size:10px;color:var(--muted)}
+.slot{height:100%;border-radius:8px;padding:6px 8px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;transition:.15s;position:relative;overflow:hidden}
+.slot:hover{filter:brightness(.95)}
+.slot.empty{background:transparent;border:2px dashed var(--border);border-radius:8px}
+.slot.empty:hover{background:var(--light);border-color:var(--g4)}
+.slot.filled{border:none}
+.slot-mat{font-size:12px;font-weight:800;color:#fff;line-height:1.2}
+.slot-prof{font-size:10px;color:rgba(255,255,255,.8);margin-top:2px}
+.slot-del{position:absolute;top:3px;right:3px;background:rgba(0,0,0,.2);color:#fff;border:none;border-radius:4px;width:16px;height:16px;font-size:10px;cursor:pointer;display:none;align-items:center;justify-content:center;padding:0}
+.slot:hover .slot-del{display:flex}
+.break-row td{background:#fefce8!important;height:28px!important}
+.break-label{text-align:center;font-size:11px;font-weight:700;color:#854d0e;letter-spacing:.5px;text-transform:uppercase;padding:6px}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200;display:none;align-items:center;justify-content:center}
+.modal-bg.show{display:flex}
+.modal{background:var(--card);border-radius:16px;padding:28px;width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal h2{font-family:'Fraunces',serif;font-size:18px;color:var(--g1);margin-bottom:20px}
+.mf{margin-bottom:14px}
+.mf label{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;display:block}
+.mf select,.mf input{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:14px;outline:none;background:var(--bg)}
+.mf select:focus,.mf input:focus{border-color:var(--g3);background:#fff}
+.modal-btns{display:flex;gap:10px;margin-top:20px}
+.modal-btns .btn{flex:1;justify-content:center}
+
+/* COLORS per matière */
+.c0{background:#2e9455}.c1{background:#2563eb}.c2{background:#7c3aed}.c3{background:#c2410c}
+.c4{background:#0891b2}.c5{background:#d97706}.c6{background:#e11d48}.c7{background:#475569}
+
+.toast{position:fixed;bottom:24px;right:24px;background:var(--g1);color:#fff;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:600;opacity:0;transition:.3s;pointer-events:none;z-index:999}
+.toast.show{opacity:1}
+@media print{.topbar,.controls,.slot-del,.modal-bg{display:none!important}body{background:#fff}.edt-card{border:none}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-logo">🏫 École Primaire</div>
+  <div style="display:flex;gap:8px">
+    <a class="tl" href="index.html">🏠 Accueil</a>
+    <a class="tl active" href="#">📅 Emploi du temps</a>
+  </div>
+</div>
+<div class="container">
+  <div class="page-header">
+    <div><h1>📅 Emploi du Temps</h1><p>Créez et consultez les grilles horaires par classe</p></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-outline" onclick="window.print()">🖨️ Imprimer</button>
+      <button class="btn btn-danger" onclick="clearEDT()">🗑️ Effacer grille</button>
+    </div>
+  </div>
+  <div class="controls">
+    <span class="ctrl-label">Classe :</span>
+    <select class="ctrl-sel" id="classeSelect" onchange="renderGrid()">
+      <option>SIL</option><option>CP</option><option>CE1</option><option>CE2</option><option>CM1</option><option>CM2</option>
+    </select>
+    <span style="flex:1"></span>
+    <span style="font-size:12px;color:var(--muted)">💡 Cliquez sur une case pour ajouter un cours</span>
+  </div>
+  <div class="edt-card">
+    <table class="edt-table" id="edtTable"></table>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h2>➕ Ajouter un cours</h2>
+    <div id="modalSlotInfo" style="font-size:13px;color:var(--muted);margin-bottom:16px"></div>
+    <div class="mf"><label>Matière <span style="color:red">*</span></label>
+      <select id="modalMat">
+        <option value="">— Choisir —</option>
+        <option>Français</option><option>Mathématiques</option><option>Sciences</option>
+        <option>Histoire-Géographie</option><option>Anglais</option><option>EPS</option>
+        <option>Dessin / Arts</option><option>Éducation Civique</option><option>Récréation</option>
+      </select>
+    </div>
+    <div class="mf"><label>Enseignant</label>
+      <select id="modalProf"><option value="">— Choisir —</option></select>
+    </div>
+    <div class="modal-btns">
+      <button class="btn btn-primary" onclick="saveSlot()">✅ Enregistrer</button>
+      <button class="btn btn-outline" onclick="closeModal()">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const JOURS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
+const HORAIRES=[
+  {start:'07h30',end:'08h20'},{start:'08h20',end:'09h10'},{start:'09h10',end:'10h00'},
+  {break:true,label:'⏸ Récréation (10h00 – 10h20)'},
+  {start:'10h20',end:'11h10'},{start:'11h10',end:'12h00'},
+  {break:true,label:'🍽️ Pause déjeuner (12h00 – 14h00)'},
+  {start:'14h00',end:'14h50'},{start:'14h50',end:'15h40'},{start:'15h40',end:'16h30'},
+];
+const MAT_COLORS={Français:'c0',Mathématiques:'c1',Sciences:'c2','Histoire-Géographie':'c3',Anglais:'c4',EPS:'c5','Dessin / Arts':'c6','Éducation Civique':'c7',Récréation:'c5'};
+let currentSlot=null;
+
+function getEDT(classe){return JSON.parse(localStorage.getItem('ecole_edt_'+classe)||'{}');}
+function saveEDT(classe,data){localStorage.setItem('ecole_edt_'+classe,JSON.stringify(data));}
+function getProfs(){return JSON.parse(localStorage.getItem('ecole_professeurs')||'[]');}
+
+function renderGrid(){
+  const classe=document.getElementById('classeSelect').value;
+  const edt=getEDT(classe);
+  const profs=getProfs().filter(p=>p.classe===classe);
+  let html='<thead><tr><th>Horaire</th>'+JOURS.map(j=>`<th>${j}</th>`).join('')+'</tr></thead><tbody>';
+  HORAIRES.forEach((h,hi)=>{
+    if(h.break){
+      html+=`<tr class="break-row"><td colspan="6"><div class="break-label">${h.label}</div></td></tr>`;
+      return;
+    }
+    html+='<tr>';
+    html+=`<td><div class="time-cell"><span class="start">${h.start}</span><span class="end">${h.end}</span></div></td>`;
+    JOURS.forEach((j,ji)=>{
+      const key=`${hi}_${ji}`;
+      const slot=edt[key];
+      if(slot){
+        const col=MAT_COLORS[slot.mat]||'c7';
+        html+=`<td><div class="slot filled ${col}" onclick="openModal(${hi},${ji})">
+          <div class="slot-mat">${slot.mat}</div>
+          <div class="slot-prof">${slot.prof||''}</div>
+          <button class="slot-del" onclick="event.stopPropagation();delSlot(${hi},${ji})">×</button>
+        </div></td>`;
+      } else {
+        html+=`<td><div class="slot empty" onclick="openModal(${hi},${ji})"><div style="text-align:center;font-size:18px;color:var(--border)">+</div></div></td>`;
+      }
+    });
+    html+='</tr>';
+  });
+  html+='</tbody>';
+  document.getElementById('edtTable').innerHTML=html;
+}
+
+function openModal(hi,ji){
+  const classe=document.getElementById('classeSelect').value;
+  const h=HORAIRES[hi];
+  currentSlot={hi,ji,classe};
+  document.getElementById('modalSlotInfo').textContent=`${JOURS[ji]} · ${h.start} – ${h.end} · Classe ${classe}`;
+  const profSel=document.getElementById('modalProf');
+  const profs=getProfs();
+  profSel.innerHTML='<option value="">— Aucun —</option>'+profs.map(p=>`<option value="${p.nom} ${p.prenom}">${p.nom} ${p.prenom} (${p.matiere})</option>`).join('');
+  // Pre-fill if existing
+  const edt=getEDT(classe);
+  const key=`${hi}_${ji}`;
+  const existing=edt[key];
+  document.getElementById('modalMat').value=existing?existing.mat:'';
+  profSel.value=existing?existing.prof:'';
+  document.getElementById('modalBg').classList.add('show');
+}
+
+function closeModal(){document.getElementById('modalBg').classList.remove('show');currentSlot=null;}
+
+function saveSlot(){
+  const mat=document.getElementById('modalMat').value;
+  if(!mat){alert('Choisissez une matière.');return;}
+  const prof=document.getElementById('modalProf').value;
+  const {hi,ji,classe}=currentSlot;
+  const key=`${hi}_${ji}`;
+  const edt=getEDT(classe);
+  edt[key]={mat,prof};
+  saveEDT(classe,edt);
+  closeModal();renderGrid();
+  showToast('✅ Cours ajouté : '+mat);
+}
+
+function delSlot(hi,ji){
+  const classe=document.getElementById('classeSelect').value;
+  const key=`${hi}_${ji}`;
+  const edt=getEDT(classe);
+  delete edt[key];
+  saveEDT(classe,edt);renderGrid();
+}
+
+function clearEDT(){
+  const classe=document.getElementById('classeSelect').value;
+  if(!confirm('Effacer tout l\'emploi du temps de la classe '+classe+' ?'))return;
+  localStorage.removeItem('ecole_edt_'+classe);renderGrid();showToast('🗑️ Grille effacée');
+}
+
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+
+renderGrid();
+</script>
+</body>
+</html>

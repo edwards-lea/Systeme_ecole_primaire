@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>🏫 École Primaire — Accueil</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@700;900&display=swap" rel="stylesheet"/>
+<style>
+:root{--g1:#0d3b1e;--g2:#1a6335;--g3:#2e9455;--g4:#5dbb7a;--gold:#f5b731;--bg:#f0f5f0;--card:#fff;--border:#d4e8d4;--text:#0d2010;--muted:#5a7a5a;--light:#e8f3e8;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.hero{background:linear-gradient(135deg,var(--g1) 0%,var(--g2) 55%,var(--g3) 100%);padding:48px 32px 56px;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-60px;right:-60px;width:240px;height:240px;background:rgba(255,255,255,.04);border-radius:50%}
+.hero-badge{display:inline-block;background:var(--gold);color:var(--g1);font-size:11px;font-weight:800;padding:4px 14px;border-radius:20px;text-transform:uppercase;letter-spacing:.8px;margin-bottom:14px}
+.hero h1{font-family:'Fraunces',serif;font-size:38px;color:#fff;line-height:1.1;margin-bottom:8px}
+.hero p{color:rgba(255,255,255,.7);font-size:15px}
+.hero-stats{display:flex;justify-content:center;gap:32px;margin-top:28px;flex-wrap:wrap}
+.hero-stat .val{font-family:'Fraunces',serif;font-size:28px;color:#fff;font-weight:900}
+.hero-stat .lbl{font-size:12px;color:rgba(255,255,255,.6);font-weight:600;margin-top:2px}
+.container{max-width:1100px;margin:0 auto;padding:40px 24px}
+.section-title{font-family:'Fraunces',serif;font-size:20px;color:var(--g1);margin-bottom:20px;display:flex;align-items:center;gap:10px}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.modules-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-bottom:40px}
+.module-card{background:var(--card);border-radius:16px;border:1px solid var(--border);padding:22px;cursor:pointer;text-decoration:none;color:inherit;transition:.2s;display:block;position:relative;overflow:hidden}
+.module-card:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(13,59,30,.12);border-color:var(--g4)}
+.module-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--g3);transform:scaleX(0);transition:.2s;transform-origin:left}
+.module-card:hover::before{transform:scaleX(1)}
+.module-icon{font-size:32px;margin-bottom:12px;display:block}
+.module-title{font-size:15px;font-weight:700;color:var(--g1);margin-bottom:4px}
+.module-desc{font-size:12px;color:var(--muted);line-height:1.5}
+.module-badge{position:absolute;top:12px;right:12px;font-size:10px;font-weight:800;padding:2px 8px;border-radius:20px;text-transform:uppercase}
+.badge-admin{background:var(--light);color:var(--g2)}
+.badge-prof{background:#eff6ff;color:#1d4ed8}
+.badge-tous{background:#fef9ec;color:#92400e}
+.roles-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:40px}
+.role-card{border-radius:16px;padding:24px;text-align:center;border:2px solid transparent;transition:.2s}
+.role-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.15)}
+.role-card.directeur{background:linear-gradient(135deg,#0d3b1e,#1a6335);color:#fff}
+.role-card.enseignant{background:linear-gradient(135deg,#1e3a5f,#2563eb);color:#fff}
+.role-card.parent{background:linear-gradient(135deg,#7c2d12,#c2410c);color:#fff}
+.role-card .role-icon{font-size:40px;margin-bottom:10px;display:block}
+.role-card .role-title{font-family:'Fraunces',serif;font-size:18px;margin-bottom:4px}
+.role-card .role-desc{font-size:12px;opacity:.75}
+.role-links{margin-top:14px;display:flex;flex-direction:column;gap:6px}
+.role-link{background:rgba(255,255,255,.15);border-radius:8px;padding:7px 12px;font-size:12px;font-weight:700;text-decoration:none;color:inherit;transition:.15s;display:flex;align-items:center;gap:6px}
+.role-link:hover{background:rgba(255,255,255,.25)}
+.activity-card{background:var(--card);border-radius:16px;border:1px solid var(--border);overflow:hidden}
+.activity-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.activity-header h3{font-size:14px;font-weight:700;color:var(--g1)}
+.activity-item{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--border)}
+.activity-item:last-child{border-bottom:none}
+.activity-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.activity-text{flex:1;font-size:13px}
+.activity-time{font-size:11px;color:var(--muted)}
+.footer{text-align:center;padding:28px;color:var(--muted);font-size:13px;border-top:1px solid var(--border);margin-top:20px}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.a1{animation:fadeIn .4s ease both}
+.a2{animation:fadeIn .4s .1s ease both}
+.a3{animation:fadeIn .4s .2s ease both}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="hero-badge">🟢 Système local actif</div>
+  <h1>🏫 École Primaire</h1>
+  <p>Système de gestion scolaire numérique — Année 2025/2026</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="val" id="hsEleves">—</div><div class="lbl">Élèves inscrits</div></div>
+    <div class="hero-stat"><div class="val" id="hsProfs">—</div><div class="lbl">Enseignants</div></div>
+    <div class="hero-stat"><div class="val">6</div><div class="lbl">Classes</div></div>
+    <div class="hero-stat"><div class="val" id="hsPres">—</div><div class="lbl">Présents aujourd'hui</div></div>
+  </div>
+</div>
+<div class="container">
+  <div class="section-title a1">🔐 Accès par rôle</div>
+  <div class="roles-grid a2">
+    <div class="role-card directeur">
+      <span class="role-icon">👨‍💼</span>
+      <div class="role-title">Directeur</div>
+      <div class="role-desc">Administration complète du système</div>
+      <div class="role-links">
+        <a class="role-link" href="dashboard_ecole.html">📊 Tableau de bord</a>
+        <a class="role-link" href="admin_professeurs.html">👨‍🏫 Gérer les enseignants</a>
+        <a class="role-link" href="rapport_trimestre.html">📈 Rapports trimestriels</a>
+        <a class="role-link" href="messagerie.html">💬 Messagerie</a>
+      </div>
+    </div>
+    <div class="role-card enseignant">
+      <span class="role-icon">👩‍🏫</span>
+      <div class="role-title">Enseignant</div>
+      <div class="role-desc">Saisie des notes et suivi de classe</div>
+      <div class="role-links">
+        <a class="role-link" href="portail_notes.html">📝 Saisir les notes</a>
+        <a class="role-link" href="emploi_du_temps.html">📅 Emploi du temps</a>
+        <a class="role-link" href="dashboard_ecole.html">📷 Marquer présences</a>
+        <a class="role-link" href="messagerie.html">💬 Messagerie</a>
+      </div>
+    </div>
+    <div class="role-card parent">
+      <span class="role-icon">👨‍👩‍👧</span>
+      <div class="role-title">Parent / Secrétariat</div>
+      <div class="role-desc">Inscription, bulletins et QR Code</div>
+      <div class="role-links">
+        <a class="role-link" href="formulaire_inscription.html">✍️ Inscrire un élève</a>
+        <a class="role-link" href="bulletins.html">📄 Consulter les bulletins</a>
+        <a class="role-link" href="emploi_du_temps.html">📅 Emploi du temps</a>
+        <a class="role-link" href="messagerie.html">💬 Messages reçus</a>
+      </div>
+    </div>
+  </div>
+  <div class="section-title a2">📦 Tous les modules</div>
+  <div class="modules-grid a3">
+    <a class="module-card" href="formulaire_inscription.html"><span class="module-badge badge-tous">Tous</span><span class="module-icon">✍️</span><div class="module-title">Inscription Élèves</div><div class="module-desc">Enregistrer un élève et générer son QR Code unique</div></a>
+    <a class="module-card" href="dashboard_ecole.html"><span class="module-badge badge-admin">Admin</span><span class="module-icon">📊</span><div class="module-title">Tableau de Bord</div><div class="module-desc">Statistiques, présences, liste élèves, cartes scolaires</div></a>
+    <a class="module-card" href="admin_professeurs.html"><span class="module-badge badge-admin">Admin</span><span class="module-icon">👨‍🏫</span><div class="module-title">Gestion Enseignants</div><div class="module-desc">Créer et gérer les comptes des enseignants</div></a>
+    <a class="module-card" href="portail_notes.html"><span class="module-badge badge-prof">Prof</span><span class="module-icon">📝</span><div class="module-title">Portail Notes</div><div class="module-desc">Saisie des notes par matière, période et classe</div></a>
+    <a class="module-card" href="bulletins.html"><span class="module-badge badge-tous">Tous</span><span class="module-icon">📄</span><div class="module-title">Bulletins de Notes</div><div class="module-desc">Générer et imprimer le bulletin de chaque élève</div></a>
+    <a class="module-card" href="emploi_du_temps.html"><span class="module-badge badge-tous">Tous</span><span class="module-icon">📅</span><div class="module-title">Emploi du Temps</div><div class="module-desc">Créer et consulter les grilles horaires par classe</div></a>
+    <a class="module-card" href="messagerie.html"><span class="module-badge badge-tous">Tous</span><span class="module-icon">💬</span><div class="module-title">Messagerie</div><div class="module-desc">Communication direction ↔ enseignants ↔ parents</div></a>
+    <a class="module-card" href="rapport_trimestre.html"><span class="module-badge badge-admin">Admin</span><span class="module-icon">📈</span><div class="module-title">Rapport Trimestriel</div><div class="module-desc">Bilan complet, statistiques et export de fin de trimestre</div></a>
+  </div>
+  <div class="section-title a3">🕐 Activité récente</div>
+  <div class="activity-card a3">
+    <div class="activity-header"><h3>Journal du système</h3><span style="font-size:12px;color:var(--muted)" id="todayDate"></span></div>
+    <div id="activityList"></div>
+  </div>
+</div>
+<div class="footer">🏫 Système de Gestion Scolaire · Version démo locale · Développé avec n8n &amp; HTML</div>
+<script>
+const eleves=JSON.parse(localStorage.getItem('ecole_eleves')||'[]');
+const profs=JSON.parse(localStorage.getItem('ecole_professeurs')||'[]');
+const today=new Date().toISOString().split('T')[0];
+const pres=JSON.parse(localStorage.getItem('ecole_presences_'+today)||'[]');
+const notes=JSON.parse(localStorage.getItem('ecole_notes')||'[]');
+document.getElementById('hsEleves').textContent=eleves.length||0;
+document.getElementById('hsProfs').textContent=profs.length||0;
+document.getElementById('hsPres').textContent=pres.filter(p=>p.statut==='present').length;
+document.getElementById('todayDate').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const acts=[];
+if(eleves.length) acts.push({c:'#22c55e',t:eleves.length+' élève(s) inscrit(s)',s:'Inscriptions'});
+if(profs.length)  acts.push({c:'#3b82f6',t:profs.length+' enseignant(s) enregistré(s)',s:'Enseignants'});
+if(notes.length)  acts.push({c:'#f5b731',t:notes.length+' note(s) saisie(s)',s:'Notes'});
+if(pres.length)   acts.push({c:'#8b5cf6',t:pres.length+' présence(s) aujourd\'hui',s:"Aujourd'hui"});
+if(!acts.length)  acts.push({c:'#d1d5db',t:'Commencez par inscrire des élèves via le formulaire d\'inscription !',s:'—'});
+document.getElementById('activityList').innerHTML=acts.map(a=>`<div class="activity-item"><div class="activity-dot" style="background:${a.c}"></div><div class="activity-text">${a.t}</div><div class="activity-time">${a.s}</div></div>`).join('');
+</script>
+</body>
+</html>
